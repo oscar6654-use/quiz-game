@@ -148,6 +148,9 @@ button{font-family:inherit;cursor:pointer}
 .qwrap:has(.imgopts) .qimg{max-height:22vh}
 .qimgwrap{position:relative;overflow:hidden;border-radius:2vh;flex:0 1 auto;min-width:0;display:flex;max-height:100%}
 .qimgwrap .qimg{box-shadow:none}
+.aimgwrap{animation:flipIn .9s cubic-bezier(.2,1.2,.4,1) both;box-shadow:0 0 0 .6vh #ffd54a,0 1vh 0 rgba(0,0,0,.25)}
+.aimgtag{position:absolute;top:1vh;left:1vh;background:#ffd54a;color:#3a1500;font-weight:900;font-size:2.2vh;padding:.4vh 1vw;border-radius:99px}
+@keyframes flipIn{from{transform:perspective(80vh) rotateY(90deg);opacity:0}to{transform:none;opacity:1}}
 .qimgwrap.scan::after{content:'';position:absolute;top:0;bottom:0;left:-10%;width:9%;background:linear-gradient(90deg,transparent,rgba(255,140,0,.55),transparent);mix-blend-mode:multiply;animation:sweep 2.6s linear infinite}
 @keyframes sweep{from{left:-10%}to{left:101%}}
 .opts.stagger .opt{opacity:0;transform:translateY(3vh) scale(.96)}
@@ -221,7 +224,8 @@ button{font-family:inherit;cursor:pointer}
     <input type="file" id="impFile" accept=".xlsx,.xls,.csv,.tsv,.txt" style="display:none">
     <span class="tip" style="margin:0">也可以從 Google 試算表選取整塊表格，直接貼在下方</span>
   </div>
-  <div class="tip">欄位順序：<b>類型｜題目｜選項A｜選項B｜選項C｜選項D｜正確答案｜秒數｜圖片｜說明</b><br>
+  <div class="tip">欄位順序：<b>類型｜題目｜選項A｜選項B｜選項C｜選項D｜正確答案｜秒數｜圖片｜說明｜解答圖片</b><br>
+    「解答圖片」會在公布答案時取代題目圖片（例如題目放局部特寫、解答放完整照片），可留空。<br>
     「說明」會在公布答案時以 <b>WHY</b> 框顯示（可留空）；選項放圖：填檔名，或「文字|檔名」。<br>
     圖片可填：Google 雲端硬碟分享連結（需設為「知道連結的任何人」）、完整圖片網址，或放在 GitHub <code>images</code> 資料夾的檔名（如 <code>cpr.jpg</code>）；題目儲存格內可以換行。<br>
     類型填「選擇」或「文字雲」；正確答案填 A～D，<b>留空 = 投票題</b>（不分對錯，給參與分）；秒數留空用預設值。第一列是標題列也沒關係。</div>
@@ -250,7 +254,7 @@ const SH = ['▲','◆','●','■'];
 const TCOL = ['#ff4f7b','#29b6f6','#ffca28','#66bb6a','#ab47bc','#ff7043','#26c6da','#d4e157','#ec407a','#7e57c2'];
 const WCOL = ['#ffd54a','#ff8fb1','#7fe3ff','#b9f58a','#ffffff','#ffb36b','#d7a8ff'];
 const SAMPLE = [
-  ["類型", "題目", "選項A", "選項B", "選項C", "選項D", "正確答案", "秒數", "圖片", "說明"],
+  ["類型", "題目", "選項A", "選項B", "選項C", "選項D", "正確答案", "秒數", "圖片", "說明", "解答圖片"],
   ["文字雲", "用一個詞形容你今年的「行事曆」", "", "", "", "", "", 30, "", ""],
   ["選擇", "公文裡最常出現的是哪一句？", "如說明", "請　鑒核", "請查照", "以上皆是", "D", 15, "", "行政人員的三寶，打字打到不用看鍵盤"],
   ["選擇", "聽到「核銷」兩個字，你會想到什麼？", "發票", "黏貼憑證", "退件", "以上皆是", "D", 15, "", "核銷的最高境界：一次就過 🙏"],
@@ -391,11 +395,11 @@ function parseBank(tsv, defSec){
     const ans = type === 'choice' && L ? 'ABCD'.indexOf(L) : -1;   // 留空 = 投票題
     if (type === 'choice' && L && ans < 0) return bad.push(`第 ${i+1} 列：正確答案請填 A～D（或留空當投票題）`);
     if (ans >= opts.length) return bad.push(`第 ${i+1} 列：正確答案超出選項範圍`);
-    qs.push({ type, why: c[9] || '', text: c[1], opts: type === 'choice' ? opts : [], oimg: type === 'choice' ? oimg : {}, ans, sec: Number(c[7]) || Number(defSec) || 20, img: imgUrl(c[8]) });
+    qs.push({ type, why: c[9] || '', text: c[1], opts: type === 'choice' ? opts : [], oimg: type === 'choice' ? oimg : {}, ans, sec: Number(c[7]) || Number(defSec) || 20, img: imgUrl(c[8]), aimg: imgUrl(c[10]) });
   });
   return { qs, bad };
 }
-function preload(){ H.qs.forEach(q => [q.img].concat(Object.values(q.oimg || {})).forEach(u => { if (u) { const im = new Image(); im.src = u; } })); }
+function preload(){ H.qs.forEach(q => [q.img, q.aimg].concat(Object.values(q.oimg || {})).forEach(u => { if (u) { const im = new Image(); im.src = u; } })); }
 async function saveBank(b){
   await set(R('bank'), b);
   await update(R('quiz/meta'), { title: b.title, tables: Number(b.tables) || 0 });
@@ -413,7 +417,7 @@ function preview(){
   const rows = r.qs.map((q, i) => {
     const tag = q.type === 'cloud' ? '<span class="tg tc">☁️ 文字雲</span>' : q.ans < 0 ? '<span class="tg tp">🗳️ 投票</span>' : '<span class="tg">✅ 選擇</span>';
     const opt = q.type === 'cloud' ? '<td colspan="4" class="na">（自由輸入，顯示成文字雲）</td>' : [0,1,2,3].map(k => cell(q, k)).join('');
-    return `<tr><td class="n">${i+1}</td><td>${tag}</td><td class="qt">${th(q.img)}${esc(q.text)}${q.why ? `<div class="wy">💡 ${esc(q.why)}</div>` : ''}</td>${opt}<td class="n">${q.sec}秒</td></tr>`;
+    return `<tr><td class="n">${i+1}</td><td>${tag}</td><td class="qt">${th(q.img)}${esc(q.text)}${q.aimg ? `<div class="wy">🔓 解答圖：</div>${th(q.aimg)}` : ''}${q.why ? `<div class="wy">💡 ${esc(q.why)}</div>` : ''}</td>${opt}<td class="n">${q.sec}秒</td></tr>`;
   }).join('');
   $('pv').innerHTML = r.bad.map(x => `<div class="bad">⚠️ ${esc(x)}</div>`).join('') +
     `<div class="pvsum">✅ 共 <b>${r.qs.length}</b> 題（選擇 ${r.qs.length - nC - nP}、文字雲 ${nC}、投票 ${nP}），約 <b>${Math.round(r.qs.reduce((t, q) => t + q.sec + 35, 0) / 60)}</b> 分鐘　<small>綠色＝正確答案，請逐題確認</small></div>` +
@@ -467,7 +471,7 @@ $('fSheet').onchange = () => useSheet($('fSheet').value);
 $('expBtn').onclick = async () => {
   const rows = parseTSV($('fBank').value).filter(r => r.join('').trim());
   if (!rows.length) return err('題庫是空的');
-  if (!/類型|題目/.test(rows[0].join(''))) rows.unshift(['類型','題目','選項A','選項B','選項C','選項D','正確答案','秒數','圖片','說明']);
+  if (!/類型|題目/.test(rows[0].join(''))) rows.unshift(['類型','題目','選項A','選項B','選項C','選項D','正確答案','秒數','圖片','說明','解答圖片']);
   const fname = ($('fTitle').value.trim() || '互動問答') + '_題庫';
   try {
     const X = await loadXLSX();
@@ -540,7 +544,7 @@ async function doReveal(){
     res[p.id] = { c: ok, p: got };
     rows.push({ q:s.qi + 1, text:q.text, n:p.n, t:p.t || '', a: q.type === 'cloud' ? a.a : 'ABCD'.charAt(a.a), ok: ok === null ? '' : (ok ? 'O' : 'X'), sec: +(t/1000).toFixed(2), pts: got });
   });
-  const rv = { qi:s.qi, why: q.why || '', dist, correct:q.ans, res, fastest, nCorrect, n, words: q.type === 'cloud' ? wordCount(ans) : null };
+  const rv = { qi:s.qi, why: q.why || '', aimg: q.aimg || '', dist, correct:q.ans, res, fastest, nCorrect, n, words: q.type === 'cloud' ? wordCount(ans) : null };
   await update(R('/'), { 'quiz/scores': scores, 'quiz/reveal': rv, 'quiz/state/phase': 'reveal', [`hostlog/${s.sid}/${s.qi}`]: rows });
 }
 async function togglePause(){
@@ -816,7 +820,8 @@ function renderReveal(){
     if (r.fastest) stat += `　⚡ 最快答對：<b>${esc(r.fastest.n)}</b>（${(r.fastest.t/1000).toFixed(1)} 秒）`;
   }
   st.innerHTML = `<div class="qwrap rvwrap"><div class="qtext" style="font-size:3.6vh;padding:1.6vh 3vw">${esc(q.text)}</div>
-    ${q.img ? `<div class="mid" style="flex:0 1 auto;justify-content:center">${qimgHTML(q)}</div>` : ''}
+    ${r.aimg ? `<div class="mid" style="flex:0 1 auto;justify-content:center"><div class="qimgwrap aimgwrap"><img class="qimg" src="${esc(r.aimg)}" alt="" onerror="this.parentNode.style.display='none'"><span class="aimgtag">🔓 解答</span></div></div>`
+      : q.img ? `<div class="mid" style="flex:0 1 auto;justify-content:center">${qimgHTML(q)}</div>` : ''}
     <div class="opts rvopts${hasOI ? ' imgopts' : ''}">${tiles}</div>
     ${r.why ? `<div class="why"><b>WHY</b>${esc(r.why)}</div>` : ''}
     <div class="rvstat">${stat}</div></div>`;

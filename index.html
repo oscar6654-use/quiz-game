@@ -256,7 +256,8 @@ function renderReveal(stat, r){
   else html = `<div class="neutral pop"><div class="big">💬</div><h1>謝謝你的回答！</h1>${my.p ? `<div class="pts">+${my.p}</div>` : ''}</div>`;
   if (my && my.c === true && ST.boomQi !== s.qi) { ST.boomQi = s.qi; vibe([60,40,60]); setTimeout(boom, 200); }
   const why = rv.why ? `<div class="why"><b>WHY</b>${esc(rv.why)}</div>` : '';
-  set_(`rv${s.qi}|${r.rank}|${r.score}`, html + why + stat);
+  const aimg = rv.aimg ? `<div class="pwrap" style="box-shadow:0 0 0 3px #ffd54a"><img class="pimg" src="${esc(rv.aimg)}" alt="" onerror="this.parentNode.remove()"></div>` : '';
+  set_(`rv${s.qi}|${r.rank}|${r.score}`, html + aimg + why + stat);
 }
 
 setInterval(() => { if (ST.state && ST.state.phase === 'question' && me()) renderQuestion(); }, 250);
