@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>互動問答大挑戰</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<script src="config.js"></script>
+<style>
+:root{--A:#e21b3c;--B:#1368ce;--C:#d89e00;--D:#26890c;--gold:#ffd54a}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{font-family:'Noto Sans TC',system-ui,sans-serif;color:#fff;min-height:100vh;
+  background:radial-gradient(circle at 15% 5%,#ff4fa3 0,transparent 40%),radial-gradient(circle at 90% 95%,#ffb300 0,transparent 35%),linear-gradient(160deg,#2b0a5a,#5b1a9e 60%,#1a237e);
+  background-attachment:fixed}
+.wrap{max-width:520px;margin:0 auto;padding:18px 16px 28px;min-height:100vh;display:flex;flex-direction:column}
+.bar{display:flex;justify-content:space-between;align-items:center;font-size:14px;opacity:.9;margin-bottom:14px}
+.chip{background:rgba(255,255,255,.18);padding:5px 12px;border-radius:99px;font-weight:700}
+.center{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px}
+h1{font-size:28px;font-weight:900;line-height:1.3;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+h2{font-size:22px;font-weight:900}
+.big{font-size:64px;line-height:1}
+.card{background:#fff;color:#2b0a5a;border-radius:20px;padding:20px;width:100%;box-shadow:0 8px 0 rgba(0,0,0,.2)}
+label{display:block;font-weight:700;margin:6px 0 8px;text-align:left}
+input[type=text]{width:100%;font-size:20px;padding:14px;border:3px solid #ddd;border-radius:14px;font-family:inherit;outline:none}
+input[type=text]:focus{border-color:#7b1fa2}
+.tables{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tbtn{padding:12px 0;border-radius:12px;border:3px solid #ddd;background:#fafafa;font-size:18px;font-weight:900;color:#5b1a9e;font-family:inherit}
+.tbtn.on{background:#7b1fa2;border-color:#7b1fa2;color:#fff;transform:scale(1.05)}
+.go{width:100%;margin-top:16px;padding:16px;border:none;border-radius:16px;background:linear-gradient(90deg,#ff4f7b,#ff9800);color:#fff;font-size:22px;font-weight:900;font-family:inherit;box-shadow:0 6px 0 #b23a00}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 #b23a00}
+.go:disabled{opacity:.5}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;flex:1;max-height:62vh}
+.opt{border:none;border-radius:18px;color:#fff;font-family:inherit;font-size:19px;font-weight:900;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 6px 0 rgba(0,0,0,.3);min-height:120px}
+.opt .shape{font-size:34px}
+.opt:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.opt:disabled{opacity:.35}
+.o0{background:var(--A)}.o1{background:var(--B)}.o2{background:var(--C)}.o3{background:var(--D)}
+.qtext{font-size:20px;font-weight:900;line-height:1.45;background:rgba(255,255,255,.14);border-radius:16px;padding:14px;width:100%}
+.ptimer{display:flex;align-items:center;gap:10px;width:100%}
+.ptrack{flex:1;height:12px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden}
+.pfill{height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#ffd54a,#ff9800);transition:width .25s linear}
+.pfill.hot{background:linear-gradient(90deg,#ff5c5c,#ff1744)}
+.ptimer b{font-size:26px;font-weight:900;color:var(--gold);min-width:34px;text-align:right}
+.ptimer b.hot{color:#ff5c5c}
+.opts .opt{opacity:0;animation:optIn .4s cubic-bezier(.2,1.4,.4,1) forwards}
+.opts .opt:nth-child(2){animation-delay:.25s}.opts .opt:nth-child(3){animation-delay:.5s}.opts .opt:nth-child(4){animation-delay:.75s}
+@keyframes optIn{from{opacity:0;transform:translateY(14px) scale(.95)}to{opacity:1;transform:none}}
+.why{border:3px solid #ff9800;background:rgba(255,152,0,.18);border-radius:14px;padding:12px 14px;width:100%;text-align:left;font-weight:700;line-height:1.55;white-space:pre-line}
+.why b{display:block;color:#ffb74d;font-size:13px;letter-spacing:.2em}
+.bounce{animation:bounce 1.2s infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.count{font-size:120px;font-weight:900;animation:pop .9s infinite}
+.ok{background:linear-gradient(135deg,#2ecc71,#0a8f45);border-radius:24px;padding:26px;width:100%}
+.ng{background:linear-gradient(135deg,#ff5c5c,#b0102e);border-radius:24px;padding:26px;width:100%}
+.neutral{background:rgba(255,255,255,.16);border-radius:24px;padding:26px;width:100%}
+.pts{font-size:44px;font-weight:900;color:var(--gold);text-shadow:0 3px 0 rgba(0,0,0,.3)}
+.stat{display:flex;gap:10px;width:100%}
+.stat div{flex:1;background:rgba(0,0,0,.25);border-radius:16px;padding:12px}
+.stat b{display:block;font-size:28px;color:var(--gold)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:99px;font-weight:700;opacity:0;transition:.3s;pointer-events:none;z-index:9}
+.toast.show{opacity:.95}
+.muted{opacity:.8;font-size:15px}
+.qtext{white-space:pre-line}
+.oimg{max-width:100%;max-height:15vh;object-fit:contain;border-radius:10px;background:#fff}
+.ansbox{margin-top:10px}.ansbox .oimg{max-height:22vh}
+.pwrap{position:relative;overflow:hidden;border-radius:14px;display:flex;max-width:100%}
+.pwrap.scan::after{content:'';position:absolute;top:0;bottom:0;left:-12%;width:10%;background:linear-gradient(90deg,transparent,rgba(255,140,0,.55),transparent);mix-blend-mode:multiply;animation:sweep 2.6s linear infinite}
+@keyframes sweep{from{left:-12%}to{left:101%}}
+.pimg{max-width:100%;max-height:26vh;border-radius:14px;object-fit:contain;background:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar"><span class="chip" id="who">🎉 <span id="ttl"></span></span><span class="chip" id="prog" style="display:none"></span></div>
+  <div id="view" class="center"><div class="big bounce">⏳</div><p>連線中…</p></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getDatabase, ref, onValue, set, get, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const app = initializeApp(window.FIREBASE_CONFIG);
+const auth = getAuth(app), db = getDatabase(app);
+const R = p => ref(db, p);
+
+const SHAPES = ['▲','◆','●','■'];
+const ST = { uid:null, meta:{ title:'互動問答大挑戰', tables:0 }, state:null, reveal:null, scores:{}, players:{}, myAns:null, ansKey:'', ansOff:null, offset:0, sub:'', pick:0, boomQi:-1, boomFinal:false, sending:false };
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const now = () => Date.now() + ST.offset;
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2200); }
+function boom(){ try{ confetti({particleCount:120,spread:80,origin:{y:.6}}); }catch(e){} }
+function vibe(ms){ try{ navigator.vibrate && navigator.vibrate(ms); }catch(e){} }
+const oImg = (q, i) => (q.oimg || {})[i] || '';
+const optHTML = (q, i) => `${oImg(q, i) ? `<img class="oimg" src="${esc(oImg(q, i))}" alt="" onerror="this.style.display='none'">` : ''}${(q.opts || [])[i] && q.opts[i].trim() ? `<span>${esc(q.opts[i])}</span>` : ''}`;
+function set_(sub, html){ if (ST.sub === sub) return false; ST.sub = sub; $('view').innerHTML = html; return true; }
+
+onValue(R('.info/serverTimeOffset'), s => ST.offset = s.val() || 0);
+signInAnonymously(auth).catch(e => set_('err', `<div class="big">⚠️</div><h1>無法連線</h1><p class="muted">${esc(e.code || e.message)}</p>`));
+onAuthStateChanged(auth, u => {
+  if (!u || ST.uid) return;
+  ST.uid = u.uid;
+  onValue(R('quiz/meta'),    s => { ST.meta = Object.assign({ title:'互動問答大挑戰', tables:0 }, s.val() || {}); render(); });
+  onValue(R('quiz/state'),   s => { ST.state = s.val(); if (ST.state && ST.state.q) [ST.state.q.img].concat(Object.values(ST.state.q.oimg || {})).forEach(u => { if (u) { const im = new Image(); im.src = u; } }); watchAnswer(); render(); });
+  onValue(R('quiz/reveal'),  s => { ST.reveal = s.val(); render(); });
+  onValue(R('quiz/scores'),  s => { ST.scores = s.val() || {}; render(); });
+  onValue(R('quiz/players'), s => { ST.players = s.val() || {}; render(); });
+});
+
+function watchAnswer(){
+  const k = ST.state && ST.state.key;
+  if (k === ST.ansKey) return;
+  if (ST.ansOff) ST.ansOff();
+  ST.ansKey = k; ST.myAns = null; ST.ansOff = null;
+  if (k) ST.ansOff = onValue(R(`quiz/answers/${k}/${ST.uid}`), s => { ST.myAns = s.val(); render(); });
+}
+function me(){ const p = ST.players[ST.uid]; return p && ST.state && p.sid === ST.state.sid ? p : null; }
+function myRank(){
+  const sid = ST.state.sid, list = Object.keys(ST.players).filter(id => ST.players[id].sid === sid);
+  const sc = id => ST.scores[id] || 0, mine = sc(ST.uid);
+  return { score: mine, rank: 1 + list.filter(id => sc(id) > mine).length, players: list.length };
+}
+
+/* ---------- 加入 ---------- */
+function showJoin(){
+  const T = Number(ST.meta.tables) || 0;
+  let tbl = '';
+  if (T > 0) {
+    tbl = '<label>🍽️ 我坐在第幾桌？</label><div class="tables">';
+    for (let i = 1; i <= T; i++) tbl += `<button class="tbtn${ST.pick===i?' on':''}" data-t="${i}">第 ${i} 桌</button>`;
+    tbl += '</div>';
+  }
+  if (!set_('join' + T + ST.state.sid, `
+    <div class="big bounce">🎮</div><h1>${esc(ST.meta.title)}</h1>
+    <div class="card"><label>😎 你的暱稱</label>
+      <input type="text" id="nm" maxlength="12" placeholder="最多 12 個字" autocomplete="off">
+      <div style="height:12px"></div>${tbl}
+      <button class="go" id="joinBtn">加入遊戲 🚀</button></div>`)) return;
+  document.querySelectorAll('.tbtn').forEach(b => b.onclick = () => {
+    document.querySelectorAll('.tbtn').forEach(x => x.classList.remove('on'));
+    b.classList.add('on'); ST.pick = Number(b.dataset.t);
+  });
+  $('joinBtn').onclick = join;
+}
+async function join(){
+  const nm = $('nm').value.replace(/[<>&"]/g, '').trim().slice(0, 12);
+  if (!nm) return toast('請輸入暱稱');
+  if (Number(ST.meta.tables) > 0 && !ST.pick) return toast('請選擇桌號');
+  const btn = $('joinBtn'); btn.disabled = true; btn.textContent = '加入中…';
+  try {
+    const snap = await get(R('quiz/players'));
+    const all = snap.val() || {}, sid = ST.state.sid;
+    const names = new Set(Object.values(all).filter(p => p.sid === sid).map(p => p.n));
+    let n = nm, k = 2; while (names.has(n)) n = nm + k++;
+    await set(R('quiz/players/' + ST.uid), { n, t: ST.pick || 0, sid, at: serverTimestamp() });
+    vibe(80);
+  } catch (e) {
+    toast('加入失敗，請再試一次'); btn.disabled = false; btn.textContent = '加入遊戲 🚀';
+  }
+}
+
+/* ---------- 畫面 ---------- */
+function render(){
+  if (!ST.uid) return;
+  document.title = ST.meta.title;
+  const s = ST.state;
+  if (!s) { $('prog').style.display = 'none'; $('who').textContent = '🎉 ' + ST.meta.title; return set_('nogame', `<div class="big bounce">🎤</div><h1>主持人還沒開場</h1><p class="muted">請稍候…</p>`); }
+  const m = me();
+  if (!m) { $('who').innerHTML = '🎉 <span id="ttl">' + esc(ST.meta.title) + '</span>'; $('prog').style.display = 'none'; return showJoin(); }
+  $('who').innerHTML = '😎 ' + esc(m.n) + (m.t ? ` · 第${m.t}桌` : '');
+  if (s.qi >= 0 && s.phase !== 'lobby') { $('prog').style.display = ''; $('prog').textContent = `第 ${s.qi+1} / ${s.total} 題`; }
+  else $('prog').style.display = 'none';
+
+  if (s.phase === 'lobby') return set_('lobby', `<div class="big bounce">🙌</div><h1>你已經加入囉！</h1><p class="muted">看著大螢幕，等主持人開始…</p>`);
+  if (s.phase === 'question') return renderQuestion();
+  const r = myRank();
+  const stat = `<div class="stat"><div>目前名次<b>${r.rank}</b>/ ${r.players}</div><div>總分<b>${r.score}</b></div></div>`;
+  if (s.phase === 'reveal') return renderReveal(stat, r);
+  if (s.phase === 'board') return set_(`board${s.qi}|${r.rank}|${r.score}`, `
+    <div class="big">${r.rank<=3?'🔥':'💪'}</div><h1>${r.rank<=3?'你在前三名！':'繼續加油！'}</h1>${stat}<p class="muted">下一題馬上來…</p>`);
+  if (s.phase === 'final') {
+    if ((s.podium||0) < 3) return set_('fw' + (s.podium||0), `<div class="big bounce">🥁</div><h1>頒獎時間！</h1><p class="muted">請看大螢幕揭曉前三名…</p>`);
+    const medal = ['🥇','🥈','🥉'][r.rank-1];
+    if (medal && !ST.boomFinal) { ST.boomFinal = true; setTimeout(boom, 300); }
+    return set_(`final|${r.rank}|${r.score}`, `<div class="big pop">${medal || '🎊'}</div><h1>${medal ? '恭喜得獎！' : '謝謝參與！'}</h1>
+      <div class="stat"><div>最終名次<b>${r.rank}</b>/ ${r.players}</div><div>總分<b>${r.score}</b></div></div>`);
+  }
+}
+
+function renderQuestion(){
+  const s = ST.state, q = s.q || {}, t = now();
+  let sub;
+  if (t < s.startAt) sub = 'ready';
+  else if (s.paused && !ST.myAns) sub = 'paused';
+  else if (ST.myAns) sub = 'sent';
+  else if (t > s.endsAt + 500) sub = 'timeup';
+  else sub = 'open';
+  const key = 'q' + s.key + sub;
+  if (ST.sub !== key) {
+    ST.sub = key;
+    const v = $('view');
+    if (sub === 'ready') v.innerHTML = `<h2>第 ${s.qi+1} 題</h2><div class="count" id="cd"></div><p class="muted">準備好了嗎？</p>`;
+    if (sub === 'sent') v.innerHTML = `<div class="big pop">✅</div><h1>已送出！</h1><p class="muted">等待公布答案…</p><div class="ptimer"><div class="ptrack"><div class="pfill" id="pf"></div></div><b id="tm"></b></div>`;
+    if (sub === 'paused') v.innerHTML = `<div class="big">⏸</div><h1>主持人暫停中</h1><p class="muted">稍等一下，馬上繼續…</p><div class="ptimer"><div class="ptrack"><div class="pfill" id="pf"></div></div><b id="tm"></b></div>`;
+    if (sub === 'timeup') v.innerHTML = `<div class="big pop">⏰</div><h1>時間到！</h1><p class="muted">等待公布答案…</p>`;
+    if (sub === 'open') {
+      if (q.type === 'cloud') {
+        v.innerHTML = `<div class="ptimer"><div class="ptrack"><div class="pfill" id="pf"></div></div><b id="tm"></b></div><div class="qtext">${esc(q.text)}</div>${q.img ? `<div class="pwrap${q.scan ? ' scan' : ''}"><img class="pimg" src="${esc(q.img)}" alt="" onerror="this.parentNode.remove()"></div>` : ''}
+          <div class="card"><input type="text" id="word" maxlength="12" placeholder="輸入你的答案（12 字內）" autocomplete="off">
+          <button class="go" id="sendW">送出 ☁️</button></div>`;
+        $('sendW').onclick = () => send($('word').value.replace(/[<>&"]/g,'').trim());
+        $('word').onkeydown = e => { if (e.key === 'Enter') $('sendW').click(); };
+      } else {
+        v.innerHTML = `<div class="ptimer"><div class="ptrack"><div class="pfill" id="pf"></div></div><b id="tm"></b></div><div class="qtext">${esc(q.text)}</div>${q.img ? `<div class="pwrap${q.scan ? ' scan' : ''}"><img class="pimg" src="${esc(q.img)}" alt="" onerror="this.parentNode.remove()"></div>` : ''}
+          <div class="opts">${(q.opts||[]).map((o,i)=>`<button class="opt o${i}" data-i="${i}"><span class="shape">${SHAPES[i]}</span>${optHTML(q,i)}</button>`).join('')}</div>`;
+        document.querySelectorAll('.opt').forEach(b => b.onclick = () => send(Number(b.dataset.i)));
+      }
+    }
+  }
+  const cd = $('cd'); if (cd) cd.textContent = Math.max(1, Math.ceil((s.startAt - t)/1000));
+  const pausedTotal = Object.values(s.pauses || {}).reduce((x, p) => x + (p[1] - p[0]), 0);
+  const left = Math.max(0, s.endsAt - (s.paused ? s.pausedAt : t)), sec = Math.ceil(left / 1000);
+  const tm = $('tm'); if (tm) { tm.textContent = sec; tm.className = sec <= 5 ? 'hot' : ''; }
+  const pf = $('pf'); if (pf) { pf.style.width = (left / Math.max(1, s.endsAt - s.startAt - pausedTotal) * 100) + '%'; pf.className = sec <= 5 ? 'pfill hot' : 'pfill'; }
+}
+async function send(ans){
+  if (ans === '') return toast('請輸入內容');
+  if (ST.sending) return;
+  if (ST.state.paused) return toast('主持人暫停中，請稍等');
+  ST.sending = true;
+  const btns = document.querySelectorAll('.opt,.go'); btns.forEach(b => b.disabled = true);
+  try {
+    await set(R(`quiz/answers/${ST.state.key}/${ST.uid}`), { a: ans, at: serverTimestamp() });
+    vibe(60);
+  } catch (e) {
+    toast(now() > ST.state.endsAt ? '時間到了！' : '送出失敗，請再按一次');
+    btns.forEach(b => b.disabled = false);
+  }
+  ST.sending = false;
+}
+
+function renderReveal(stat, r){
+  const s = ST.state, rv = ST.reveal, q = s.q || {};
+  if (!rv || rv.qi !== s.qi) return;
+  const my = (rv.res || {})[ST.uid];
+  let html;
+  if (!my) html = `<div class="neutral pop"><div class="big">😴</div><h1>這題沒作答</h1></div>`;
+  else if (my.c === true) html = `<div class="ok pop"><div class="big">🎉</div><h1>答對了！</h1><div class="pts">+${my.p}</div></div>`;
+  else if (my.c === false) html = `<div class="ng pop"><div class="big">😅</div><h1>可惜答錯了</h1><p>正確答案：${SHAPES[rv.correct]}</p><div class="ansbox">${optHTML(q, rv.correct)}</div></div>`;
+  else html = `<div class="neutral pop"><div class="big">💬</div><h1>謝謝你的回答！</h1>${my.p ? `<div class="pts">+${my.p}</div>` : ''}</div>`;
+  if (my && my.c === true && ST.boomQi !== s.qi) { ST.boomQi = s.qi; vibe([60,40,60]); setTimeout(boom, 200); }
+  const why = rv.why ? `<div class="why"><b>WHY</b>${esc(rv.why)}</div>` : '';
+  set_(`rv${s.qi}|${r.rank}|${r.score}`, html + why + stat);
+}
+
+setInterval(() => { if (ST.state && ST.state.phase === 'question' && me()) renderQuestion(); }, 250);
+</script>
+</body>
+</html>
