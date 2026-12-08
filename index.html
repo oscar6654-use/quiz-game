@@ -331,7 +331,7 @@ function renderGame(){
   if (g.status === 'done') {
     const x = ST.gRes;
     if (g.type === 'lottery') return set_(base + (g.winners && g.winners[ST.uid] ? 'W' : ''), g.winners && g.winners[ST.uid] ? `<div class="big pop">🎁</div><h1>恭喜你中獎了！</h1><p class="muted">請到台前領獎</p>` : `<div class="big">🎰</div><h1>抽獎結束</h1><p class="muted">謝謝參與！</p>`);
-    if (g.type === 'buzzer') return set_(base, `<div class="big">🔔</div><h1>搶答結束</h1>`);
+    if (g.type === 'buzzer' && !x) return set_(base + 'nb', `<div class="big">🔔</div><h1>搶答結束</h1>`);
     if (!x) return set_(base + 'w', `<div class="big bounce">🏁</div><h1>結算中…</h1>`);
     const medal = ['🥇','🥈','🥉'][x.rank - 1];
     if (medal && ST.gBoom !== g.id) { ST.gBoom = g.id; setTimeout(boom, 300); }
@@ -390,6 +390,12 @@ function renderGame(){
     return set_(base + 's' + (alive ? 1 : 0), head + res);
   }
   if (g.type === 'buzzer') {
+    const jv = ((g.judged || {})[g.round] || {})[ST.uid], my = (g.tally || {})[ST.uid] || {};
+    if (jv) {
+      if (jv === 1 && ST.gBoom !== base + 'j') { ST.gBoom = base + 'j'; boom(); vibe([80, 40, 200]); }
+      return set_(base + 'j' + jv + (my.ok || 0), jv === 1 ? `<div class="big pop">✅</div><h1>答對了！</h1><div class="stat"><div>累計答對<b>${my.ok || 0}</b>題</div></div>`
+        : `<div class="big pop">❌</div><h1>可惜答錯了</h1><div class="stat"><div>累計答對<b>${my.ok || 0}</b>題</div></div>`);
+    }
     if (g.sub !== 'open') {
       const order = Object.entries(ST.gAll).sort((a, b) => a[1].at - b[1].at).findIndex(([id]) => id === ST.uid);
       return set_(base + 'c' + order, `<div class="big">🔔</div><h1>${order === 0 ? '⚡ 你搶到了！' : order > 0 ? `你是第 ${order + 1} 個` : '本回合結束'}</h1><p class="muted">等待下一回合…</p>`);

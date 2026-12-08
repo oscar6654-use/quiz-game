@@ -227,6 +227,11 @@ button{font-family:inherit;cursor:pointer}
 .bz{display:flex;align-items:center;gap:2vw;background:rgba(255,255,255,.14);border-radius:2vh;padding:2vh 2.4vw;font-size:4vh;animation:slide .4s both}
 .bz span{font-weight:900;width:5vh}.bz b{flex:1;text-align:left}.bz em{font-style:normal;font-size:2.6vh;color:var(--gold)}
 .bz.bzr0{background:linear-gradient(90deg,#ff9800,#ff4f7b);font-size:6vh;transform:scale(1.04)}
+.bzwrap{height:100%;display:grid;grid-template-columns:1fr 28vw;gap:3vw;align-items:center}
+.bzwrap .buzz{width:100%}
+.bz .jb{border:none;border-radius:99px;padding:.8vh 1.2vw;font-size:2.2vh;font-weight:900;margin-left:.6vw;background:rgba(255,255,255,.18);color:#fff;cursor:pointer}
+.bz .jb.ok.on,.bz .jb.ok:hover{background:#18b04a}.bz .jb.ng.on,.bz .jb.ng:hover{background:#ff1744}
+.bz.jok{box-shadow:0 0 0 .5vh #18b04a}.bz.jng{opacity:.55}
 .bwait{font-size:4vh;opacity:.7;animation:pop 1s infinite alternate}
 .xwin{display:flex;flex-wrap:wrap;gap:2vh 4vw;justify-content:center;max-width:90vw}
 .xw{display:flex;flex-direction:column;align-items:center}.xw small{font-size:2.8vh;opacity:.9}.xw b{color:var(--gold);font-weight:900;animation:pop .8s both}
@@ -997,7 +1002,7 @@ const GAMES = {
   rps:      { name:'✊ 猜拳大會',   score:true,  desc:'全場跟電腦猜拳，輸和平手都淘汰，猜到剩最後一人' },
   guess:    { name:'🔢 猜數字',     score:true,  desc:'猜一個數字，最接近正確答案的贏' },
   minority: { name:'🦄 少數決生存戰', score:true, desc:'二選一，選人比較少的那邊才能活下來' },
-  buzzer:   { name:'🔔 搶答鈴',     score:false, desc:'主持人開放後，最快按下的人搶到回答權' }
+  buzzer:   { name:'🔔 搶答鈴',     score:true,  desc:'最快按下的人搶到回答權，主持人判定對錯、累計答對題數' }
 };
 const RPS = ['✊', '✌️', '✋'], RPS_N = ['石頭', '剪刀', '布'];
 const MINORITY_DEFAULT = ['咖啡｜茶', '貓派｜狗派', '早鳥｜夜貓子', '山｜海', '火鍋｜燒肉', '甜粽｜鹹粽', '先洗頭｜先洗身體', '搭電梯｜爬樓梯', '吃到飽｜精緻套餐', '夏天｜冬天'].join('\n');
@@ -1034,8 +1039,10 @@ function gameOpts(){
     <div class="tip">每輪 10 秒。選人少的那邊晉級；兩邊一樣多、或有一邊沒人選，有作答的人都晉級。剩 2 人以下就結束。</div>`;
   if (t === 'rps') h += `<div class="tip">每輪 8 秒選拳，電腦隨機出拳。只有贏的人晉級；如果全部被淘汰，這一輪作廢重來。</div>`;
   if (t === 'lottery') h += `<div class="tip">目前 ${rosterList().length} 人可以抽。每按一次「抽獎」抽出 1 人，抽過的不會再被抽到。</div>`;
-  if (t === 'buzzer') h += `<div class="tip">每按一次「開放搶答」就是一回合，大螢幕會顯示最快的前 5 名。</div>`;
-  if (G && G.score) h += `<label style="font-weight:500;margin-top:10px"><input type="checkbox" id="gMerge" checked style="width:auto"> 成績計入問答總分（第 1 名 +1000，之後每名少 50，參加者至少 300）</label>
+  if (t === 'buzzer') h += `<div class="tip">每按一次「開放搶答」就是一回合，大螢幕顯示最快的前 5 名。<br>來賓口頭回答後，按名字旁的 <b>✔ 答對</b> 或 <b>✘ 答錯</b>，系統會累計每個人答對幾題；按錯再按一次可以取消。</div>
+    <label style="font-weight:500;margin-top:10px"><input type="checkbox" id="gMerge" checked style="width:auto"> 計入問答總分：每答對 1 題加 <input id="gPer" type="number" value="200" min="0" style="width:80px;display:inline-block"> 分</label>
+    <div class="tip" style="margin-top:0">不勾＝獨立計分，頒獎典禮最後另外表揚「搶答王」（答對最多的人）。</div>`;
+  if (G && G.score && t !== 'buzzer') h += `<label style="font-weight:500;margin-top:10px"><input type="checkbox" id="gMerge" checked style="width:auto"> 成績計入問答總分（第 1 名 +1000，之後每名少 50，參加者至少 300）</label>
     <div class="tip" style="margin-top:0">不勾＝獨立計分，頒獎典禮最後另外表揚冠軍。</div>`;
   $('gOpts').innerHTML = h;
 }
@@ -1046,6 +1053,7 @@ $('gGo').onclick = async () => {
   const s = H.state, id = 'g' + Date.now().toString(36);
   const back = s.phase === 'lobby' ? { phase:'lobby', qi:-1 } : { phase:'board', qi:s.qi };
   const g = { id, type:t, merge: !!(GAMES[t].score && $('gMerge') && $('gMerge').checked), status:'ready', round:0, key:'', open:false, dur: Number(($('gDur') || {}).value) || 30 };
+  if (t === 'buzzer') g.per = Math.max(0, Number($('gPer').value) || 0);
   const up = {};
   if (t === 'guess') {
     const q = $('gQ').value.trim(), a = $('gAns').value.trim();
@@ -1164,6 +1172,13 @@ async function finishGame(){
       const played = id => alive[id] || elim[id] != null;
       rows = rankRows(roster.map(p => ({ id:p.id, n:p.n, t:p.t, ok: g.status !== 'ready' && played(p.id), v: alive[p.id] ? '存活' : (elim[p.id] ? `第 ${elim[p.id]} 輪淘汰` : null), d:null, lv:lvl(p.id) })), (a, b) => b.lv - a.lv);
     }
+    if (g.type === 'buzzer') {
+      const tl = g.tally || {};
+      rows = rankRows(roster.map(p => { const x = tl[p.id] || {}; const ok = x.ok || 0, ng = x.ng || 0; return { id:p.id, n:p.n, t:p.t, ok: ok > 0, v:`答對 ${ok} 題${ng ? '・答錯 ' + ng + ' 題' : ''}`, d:null, okn:ok, ngn:ng }; }),
+        (a, b) => (b.okn - a.okn) || (a.ngn - b.ngn));
+      Object.keys(rows).forEach(id => { const x = tl[id] || {}; rows[id].pts = (x.ok || 0) * (g.per || 0); if (!(x.ok || x.ng)) rows[id].pts = 0; });
+      if (!Object.values(tl).some(x => x.ok)) rows = null;
+    }
     if (rows) {
       up[`quiz/gameResults/${g.id}`] = { type:g.type, merge:!!g.merge, at:Date.now(), title, rows };
       if (g.merge) { const sc = Object.assign({}, H.scores); Object.keys(rows).forEach(id => sc[id] = (sc[id] || 0) + rows[id].pts); up['quiz/scores'] = sc; }
@@ -1248,7 +1263,8 @@ function renderGame(){
     return;
   }
   if (g.type === 'buzzer') {
-    st.innerHTML = `<div class="gcen"><div class="ground">🔔 第 ${g.round} 回合　${g.sub === 'open' ? '<b class="live">搶答開放中！</b>' : '已關閉'}</div><div class="buzz" id="buzz"></div></div>`;
+    st.innerHTML = `<div class="bzwrap"><div class="gcen"><div class="ground">🔔 第 ${g.round} 回合　${g.sub === 'open' ? '<b class="live">搶答開放中！</b>' : '已關閉'}</div><div class="buzz" id="buzz"></div></div>
+      <div class="lotlist"><div class="rrt">🏆 搶答王（答對題數）</div><div id="bzking"></div></div></div>`;
     $('next').textContent = g.sub === 'open' ? '關閉搶答 ⏹' : '🔔 下一回合';
   }
 }
@@ -1265,10 +1281,27 @@ function updateGame(){
     const names = {}; rosterList().forEach(p => names[p.id] = p.n);
     const list = Object.entries(H.gameAns).sort((a, b) => a[1].at - b[1].at).slice(0, 5);
     const t0 = list.length ? list[0][1].at : 0;
-    $('buzz').innerHTML = list.map(([id, a], i) => `<div class="bz bzr${i}"><span>${i + 1}</span><b>${esc(names[id] || '?')}</b><em>${i ? '+' + ((a.at - t0) / 1000).toFixed(2) + '″' : '⚡ 最快'}</em></div>`).join('') || '<div class="bwait">等待第一個按下的人…</div>';
+    const jr = (g.judged || {})[g.round] || {};
+    $('buzz').innerHTML = list.map(([id, a], i) => `<div class="bz bzr${i}${jr[id] === 1 ? ' jok' : jr[id] === -1 ? ' jng' : ''}"><span>${i + 1}</span><b>${esc(names[id] || '?')}</b><em>${i ? '+' + ((a.at - t0) / 1000).toFixed(2) + '″' : '⚡ 最快'}</em>
+      <button class="jb ok${jr[id] === 1 ? ' on' : ''}" data-u="${id}" data-v="1">✔ 答對</button><button class="jb ng${jr[id] === -1 ? ' on' : ''}" data-u="${id}" data-v="-1">✘ 答錯</button></div>`).join('') || '<div class="bwait">等待第一個按下的人…</div>';
+    const tl = Object.entries(g.tally || {}).filter(([, x]) => x.ok || x.ng).sort((a, b) => (b[1].ok || 0) - (a[1].ok || 0) || (a[1].ng || 0) - (b[1].ng || 0));
+    if ($('bzking')) $('bzking').innerHTML = tl.slice(0, 10).map(([id, x], i) => `<div class="lw"><span>${i + 1}</span><b style="flex:1">${esc(names[id] || '?')}</b><em style="font-style:normal;color:var(--gold)">✔ ${x.ok || 0}${x.ng ? '　✘ ' + x.ng : ''}</em></div>`).join('') || '<div style="opacity:.6;font-size:2.2vh">還沒有人答對</div>';
     if (list.length && $('buzz').dataset.n !== String(list.length)) { if (list.length === 1) sfx.ding(); $('buzz').dataset.n = list.length; }
   }
 }
+// 搶答判定：按一下＝答對／答錯，再按一次＝取消
+$('stage').addEventListener('click', async e => {
+  const b = e.target.closest('.jb'); if (!b || !H.game || H.game.type !== 'buzzer') return;
+  const g = H.game, uid = b.dataset.u, v = Number(b.dataset.v), r = g.round;
+  const cur = ((g.judged || {})[r] || {})[uid] || 0, nv = cur === v ? 0 : v;
+  const tl = Object.assign({ ok:0, ng:0 }, (g.tally || {})[uid]);
+  if (cur === 1) tl.ok--; if (cur === -1) tl.ng--;
+  if (nv === 1) tl.ok++; if (nv === -1) tl.ng++;
+  try {
+    await update(R('quiz/game'), { [`judged/${r}/${uid}`]: nv || null, [`tally/${uid}`]: (tl.ok || tl.ng) ? { ok:Math.max(0, tl.ok), ng:Math.max(0, tl.ng) } : null });
+    if (nv === 1) { sfx.fan(); boom(false); } else if (nv === -1) beep(180, .35, 'sawtooth', .12);
+  } catch(x) { err(x.message); }
+});
 function spinTick(){
   const g = H.game, sp = g.spin, el = $('lotname'); if (!el) return;
   const t = now() - sp.at;
@@ -1292,7 +1325,7 @@ function renderGameDone(g, res){
     st.innerHTML = `<div class="rdone"><div class="rbig">🎰 得獎名單</div><div class="rrest" style="font-size:3.4vh;gap:1.4vh 3vw">${w.map(([id, o]) => `<span>🎁 ${o}. ${esc(names[id] || '?')}</span>`).join('') || '沒有抽出任何人'}</div></div>`;
     return;
   }
-  if (g.type === 'buzzer') { st.innerHTML = `<div class="rdone"><div class="rbig">🔔 搶答結束</div><div class="rmeta">共進行 ${g.round || 0} 回合</div></div>`; return; }
+  if (g.type === 'buzzer' && !res) { st.innerHTML = `<div class="rdone"><div class="rbig">🔔 搶答結束</div><div class="rmeta">共進行 ${g.round || 0} 回合（沒有人答對）</div></div>`; return; }
   if (!res) { st.innerHTML = '<div class="rdone"><div class="rbig">結算中…</div></div>'; return; }
   const rows = Object.values(res.rows || {}).filter(x => x.v != null).sort((a, b) => a.rank - b.rank);
   const ranks = [...new Set(rows.map(x => x.rank))].slice(0, 3);
@@ -1301,12 +1334,12 @@ function renderGameDone(g, res){
   const top3 = groups.map(g => g[0]), rest = rows.filter(x => !shownIds.has(x.n + x.rank)).slice(0, 8);
   const gname = (r) => { const g = groups[ranks.indexOf(r)]; return g.length > 4 ? g.slice(0, 4).map(x => esc(x.n)).join('、') + ` 等 ${g.length} 人` : g.map(x => esc(x.n)).join('、'); };
   const medal = r => ['🥇','🥈','🥉'][r - 1] || '';
-  const sub = x => g.type === 'stop10' ? `停在 ${x.v}（差 ${x.d}）` : g.type === 'guess' ? `猜 ${x.v}${esc(g.unit || '')}（差 ${x.d}）` : x.v;
+  const sub = x => g.type === 'buzzer' ? x.v : g.type === 'stop10' ? `停在 ${x.v}（差 ${x.d}）` : g.type === 'guess' ? `猜 ${x.v}${esc(g.unit || '')}（差 ${x.d}）` : x.v;
   st.innerHTML = `<div class="rdone">
     ${g.type === 'guess' ? `<div class="gq">${esc(g.q)}</div><div class="gans">正確答案　<b>${g.reveal}</b>${esc(g.unit || '')}</div>` : `<div class="rbig">🏆 ${G.name} 結果</div>`}
     <div class="rpod">${top3.map((x, i) => `<div class="rp rp${i + 1}"><div class="m">${medal(x.rank)}</div><div class="n" style="${groups[i].length > 1 ? 'font-size:3vh;max-width:24vw' : ''}">${gname(x.rank)}</div><div class="x">${groups[i].length > 1 && (g.type === 'rps' || g.type === 'minority') ? x.v : sub(x)}${g.merge ? '・+' + x.pts : ''}</div></div>`).join('') || '<div style="opacity:.6">沒有人參加</div>'}</div>
     <div class="rrest">${rest.map(x => `<span>${x.rank}. ${esc(x.n)}${g.type === 'stop10' || g.type === 'guess' ? '（' + (g.type === 'stop10' ? x.v : x.v + esc(g.unit || '')) + '）' : ''}</span>`).join('')}</div>
-    ${G.score ? `<div class="rmeta">${g.merge ? '✅ 已計入問答總分（第 1 名 +1000，依名次遞減）' : '🏅 獨立計分：頒獎典禮時另外表揚冠軍'}</div>` : ''}</div>`;
+    ${G.score ? `<div class="rmeta">${g.merge ? (g.type === 'buzzer' ? `✅ 已計入問答總分（每答對 1 題 +${g.per || 0}）` : '✅ 已計入問答總分（第 1 名 +1000，依名次遞減）') : '🏅 獨立計分：頒獎典禮時另外表揚冠軍'}</div>` : ''}</div>`;
   if (top3.length) setTimeout(() => boom(true), 300);
 }
 
