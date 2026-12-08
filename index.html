@@ -49,6 +49,30 @@ input[type=text]:focus{border-color:#7b1fa2}
 @keyframes optIn{from{opacity:0;transform:translateY(14px) scale(.95)}to{opacity:1;transform:none}}
 .why{border:3px solid #ff9800;background:rgba(255,152,0,.18);border-radius:14px;padding:12px 14px;width:100%;text-align:left;font-weight:700;line-height:1.55;white-space:pre-line}
 .why b{display:block;color:#ffb74d;font-size:13px;letter-spacing:.2em}
+.clock{font-size:64px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--gold)}
+.dash.go10{background:radial-gradient(circle at 35% 30%,#69f0ae,#00c853);box-shadow:0 12px 0 #007a33,0 0 0 8px rgba(255,255,255,.15)}
+.dash.buzzbtn{background:radial-gradient(circle at 35% 30%,#ffe082,#ffb300);color:#3a1500;box-shadow:0 12px 0 #a86f00,0 0 0 8px rgba(255,255,255,.15)}
+.gopts{display:grid;gap:12px;width:100%}.gopts.rps{grid-template-columns:repeat(3,1fr)}.gopts.minority{grid-template-columns:1fr}
+.gopt{border:none;border-radius:20px;color:#fff;font-family:inherit;font-weight:900;font-size:24px;padding:22px 10px;box-shadow:0 6px 0 rgba(0,0,0,.3);display:flex;flex-direction:column;align-items:center;gap:4px}
+.gopts.rps .gopt{font-size:52px;padding:18px 4px}.gopt small{font-size:15px}
+.gopt:active{transform:translateY(4px)}.gopt:disabled{opacity:.4}
+.rlight{width:100%;border-radius:20px;padding:12px;display:flex;align-items:center;justify-content:center;gap:12px;font-weight:900;transition:background .2s}
+.rlight b{font-size:44px;line-height:1}.rlight span{font-size:30px}
+.rlight.green{background:#00c853}.rlight.red{background:#ff1744;animation:shake .35s infinite}.rlight.warn{background:#ffab00;color:#3a1500}.rlight.count{background:rgba(255,255,255,.18)}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.rtrack{position:relative;width:100%;height:46px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden}
+.rbar{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#ffd54a,#ff9800);border-radius:99px;transition:width .12s}
+.rman{position:absolute;top:50%;transform:translateY(-50%) scaleX(-1);font-size:30px;transition:left .12s}
+.rflag{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:26px}
+.rinfo{display:flex;justify-content:space-between;width:100%;font-weight:900;font-size:18px}
+.dash{width:min(78vw,300px);height:min(78vw,300px);border-radius:50%;border:none;font-family:inherit;font-size:44px;font-weight:900;color:#fff;
+  background:radial-gradient(circle at 35% 30%,#ff8a65,#ff3d00);box-shadow:0 12px 0 #b22a00,0 0 0 8px rgba(255,255,255,.15);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.dash:active{transform:translateY(8px);box-shadow:0 4px 0 #b22a00,0 0 0 8px rgba(255,255,255,.15)}
+.dash:disabled{filter:grayscale(.7);opacity:.6}
+.caught{position:fixed;inset:0;background:rgba(255,23,68,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:40px;font-weight:900;opacity:0;pointer-events:none;z-index:20}
+.caught small{font-size:20px}.caught.show{animation:cflash 1.2s forwards}
+@keyframes cflash{0%{opacity:0}10%{opacity:1}75%{opacity:1}100%{opacity:0}}
+
 .bounce{animation:bounce 1.2s infinite}
 @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
 .pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
@@ -111,6 +135,8 @@ onAuthStateChanged(auth, u => {
   onValue(R('quiz/reveal'),  s => { ST.reveal = s.val(); render(); });
   onValue(R('quiz/scores'),  s => { ST.scores = s.val() || {}; render(); });
   onValue(R('quiz/players'), s => { ST.players = s.val() || {}; render(); });
+  onValue(R('quiz/race'),    s => { ST.race = s.val(); watchRace(); render(); });
+  onValue(R('quiz/game'),    s => { ST.game = s.val(); watchGame(); render(); });
 });
 
 function watchAnswer(){
@@ -177,6 +203,8 @@ function render(){
   if (s.qi >= 0 && s.phase !== 'lobby') { $('prog').style.display = ''; $('prog').textContent = `第 ${s.qi+1} / ${s.total} 題`; }
   else $('prog').style.display = 'none';
 
+  if (s.phase === 'race') return renderRace();
+  if (s.phase === 'game') return renderGame();
   if (s.phase === 'lobby') return set_('lobby', `<div class="big bounce">🙌</div><h1>你已經加入囉！</h1><p class="muted">看著大螢幕，等主持人開始…</p>`);
   if (s.phase === 'question') return renderQuestion();
   const r = myRank();
@@ -261,6 +289,220 @@ function renderReveal(stat, r){
 }
 
 setInterval(() => { if (ST.state && ST.state.phase === 'question' && me()) renderQuestion(); }, 250);
+
+
+/* ================= 🎮 小遊戲（手機端） ================= */
+const GN = { lottery:'🎰 幸運大抽獎', stop10:'⏱️ 停在 10 秒', rps:'✊ 猜拳大會', guess:'🔢 猜數字', minority:'🦄 少數決', buzzer:'🔔 搶答鈴' };
+const RPS = ['✊', '✌️', '✋'], RPS_N = ['石頭', '剪刀', '布'];
+Object.assign(ST, { game:null, gKey:'', gAns:null, gAll:{}, gOff:null, gAllOff:null, gRes:null, gResOff:null, gResId:'', st10:null, gBoom:'', gSending:false });
+function watchGame(){
+  const g = ST.game;
+  const id = g && g.id || '';
+  if (id !== ST.gResId) {
+    if (ST.gResOff) ST.gResOff();
+    ST.gResId = id; ST.gRes = null; ST.gResOff = null; ST.st10 = null;
+    if (id) ST.gResOff = onValue(R(`quiz/gameResults/${id}/rows/${ST.uid}`), x => { ST.gRes = x.val(); render(); });
+  }
+  const k = g && g.key || '';
+  if (k === ST.gKey) return;
+  if (ST.gOff) ST.gOff(); if (ST.gAllOff) ST.gAllOff();
+  ST.gKey = k; ST.gAns = null; ST.gAll = {}; ST.gOff = ST.gAllOff = null;
+  if (!k) return;
+  ST.gOff = onValue(R(`quiz/gameAns/${k}/${ST.uid}`), x => { ST.gAns = x.val(); render(); });
+  if (g.type === 'buzzer') ST.gAllOff = onValue(R(`quiz/gameAns/${k}`), x => { ST.gAll = x.val() || {}; render(); });
+}
+async function gSend(a){
+  const g = ST.game; if (!g || !g.open || ST.gSending) return;
+  ST.gSending = true;
+  document.querySelectorAll('#view button').forEach(b => b.disabled = true);
+  try { await set(R(`quiz/gameAns/${g.key}/${ST.uid}`), { a, at: serverTimestamp() }); vibe(60); }
+  catch(e) { toast('送出失敗，可能已經截止了'); document.querySelectorAll('#view button').forEach(b => b.disabled = false); }
+  ST.gSending = false;
+}
+function renderGame(){
+  const g = ST.game;
+  if (!g) return set_('gw', `<div class="big bounce">🎮</div><h1>準備中…</h1>`);
+  $('prog').style.display = ''; $('prog').textContent = GN[g.type] || '小遊戲';
+  const base = `g${g.id}|${g.status}|${g.sub || ''}|${g.round || 0}`;
+  if (g.status === 'ready') {
+    const tip = { lottery:'看大螢幕，等待抽獎！', stop10:'等一下按「開始」，憑感覺停在 10.00 秒', rps:'每輪選一個拳，輸和平手都淘汰', guess:'猜一個數字，最接近的人贏', minority:'二選一，選人比較少的那邊才能活下來', buzzer:'主持人開放後，最快按下的人搶到回答權' }[g.type];
+    return set_(base, `<div class="big bounce">🎮</div><h1>${GN[g.type]}</h1><div class="neutral" style="font-size:17px">${tip}</div><p class="muted">看著大螢幕，等主持人開始…</p>`);
+  }
+  if (g.status === 'done') {
+    const x = ST.gRes;
+    if (g.type === 'lottery') return set_(base + (g.winners && g.winners[ST.uid] ? 'W' : ''), g.winners && g.winners[ST.uid] ? `<div class="big pop">🎁</div><h1>恭喜你中獎了！</h1><p class="muted">請到台前領獎</p>` : `<div class="big">🎰</div><h1>抽獎結束</h1><p class="muted">謝謝參與！</p>`);
+    if (g.type === 'buzzer') return set_(base, `<div class="big">🔔</div><h1>搶答結束</h1>`);
+    if (!x) return set_(base + 'w', `<div class="big bounce">🏁</div><h1>結算中…</h1>`);
+    const medal = ['🥇','🥈','🥉'][x.rank - 1];
+    if (medal && ST.gBoom !== g.id) { ST.gBoom = g.id; setTimeout(boom, 300); }
+    return set_(base + 'r' + x.rank, x.v == null ? `<div class="big">🙈</div><h1>這次沒有參加到</h1>` :
+      `<div class="big pop">${medal || '👏'}</div><h1>第 ${x.rank} 名</h1>
+       <div class="stat"><div>${g.type === 'stop10' ? '你停在' : g.type === 'guess' ? '你猜' : '結果'}<b style="font-size:22px">${esc(String(x.v))}</b></div><div>${g.merge ? '加分' : '差距'}<b>${g.merge ? '+' + x.pts : (x.d == null ? '—' : x.d)}</b></div></div>
+       ${g.type === 'guess' ? `<p class="muted">正確答案：${g.reveal}${esc(g.unit || '')}</p>` : ''}`);
+  }
+  // ---- 進行中 ----
+  if (g.type === 'lottery') {
+    const sp = g.spin, t = now();
+    if (!sp) return set_(base, `<div class="big bounce">🎰</div><h1>準備抽獎…</h1>`);
+    if (t < sp.at + 3000) return set_(base + 'spin' + sp.at, `<div class="big bounce">🎰</div><h1>抽獎中…</h1><p class="muted">第 ${sp.order} 位幸運兒是…</p>`);
+    if (sp.winner === ST.uid) { if (ST.gBoom !== 'L' + sp.at) { ST.gBoom = 'L' + sp.at; boom(); vibe([100, 50, 100, 50, 300]); } return set_(base + 'win' + sp.at, `<div class="big pop">🎉</div><h1>恭喜！你中獎了！</h1><p class="muted">請到台前領獎</p>`); }
+    if (g.winners && g.winners[ST.uid]) return set_(base + 'had' + sp.at, `<div class="big">🎁</div><h1>你已經中過獎囉</h1><p class="muted">把機會留給別人 😆</p>`);
+    return set_(base + 'no' + sp.at, `<div class="big">🍀</div><h1>這次不是你</h1><p class="muted">下一位可能就是你！</p>`);
+  }
+  if (g.type === 'stop10') {
+    if (ST.gAns) return set_(base + 'sent', `<div class="big pop">⏱️</div><h1>你停在 ${(ST.gAns.a / 1000).toFixed(2)} 秒</h1><p class="muted">差 ${(Math.abs(ST.gAns.a - 10000) / 1000).toFixed(2)} 秒，等待公布結果…</p>`);
+    if (now() > g.endsAt) return set_(base + 'late', `<div class="big">⏰</div><h1>時間到了！</h1>`);
+    if (!ST.st10) {
+      if (set_(base + 'start', `<h1>⏱️ 停在 10 秒</h1><p class="muted">按下開始後，碼表跑 3 秒就會隱藏</p><button class="dash go10" id="s10">開始</button>`))
+        $('s10').addEventListener('pointerdown', e => { e.preventDefault(); ST.st10 = { t0: performance.now() }; render(); });
+      return;
+    }
+    if (set_(base + 'timing', `<div class="clock" id="clk">0.00</div><p class="muted" id="clkt">憑感覺，在 10.00 秒按下！</p><button class="dash stop10" id="s10s">停！</button>`))
+      $('s10s').addEventListener('pointerdown', e => { e.preventDefault(); if (ST.st10.done) return; ST.st10.done = true; gSend(Math.round(performance.now() - ST.st10.t0)); });
+    return;
+  }
+  if (g.type === 'guess') {
+    if (ST.gAns) return set_(base + 'sent', `<div class="big pop">✅</div><h1>已送出：${esc(String(ST.gAns.a))}${esc(g.unit || '')}</h1><p class="muted">等待公布答案…</p>`);
+    if (set_(base + 'in', `<div class="qtext">${esc(g.q)}</div><div class="card"><input type="text" inputmode="decimal" id="gnum" placeholder="輸入數字${g.unit ? '（' + esc(g.unit) + '）' : ''}" autocomplete="off"><button class="go" id="gsend">送出 🔢</button></div><div class="ptimer"><div class="ptrack"><div class="pfill" id="pf"></div></div><b id="tm"></b></div>`)) {
+      const go = () => { const v = Number($('gnum').value.replace(/[,，\s]/g, '')); if ($('gnum').value.trim() === '' || isNaN(v)) return toast('請輸入數字'); gSend(v); };
+      $('gsend').onclick = go; $('gnum').onkeydown = e => { if (e.key === 'Enter') go(); };
+    }
+    return;
+  }
+  if (g.type === 'rps' || g.type === 'minority') {
+    const alive = g.alive && g.alive[ST.uid], my = ST.gAns ? Number(ST.gAns.a) : -1;
+    const label = k => g.type === 'rps' ? `${RPS[k]}<small>${RPS_N[k]}</small>` : esc(g.opt[k]);
+    if (g.sub === 'pick') {
+      if (!alive) return set_(base + 'out', `<div class="big">👀</div><h1>你已經淘汰了</h1><p class="muted">看大螢幕幫大家加油！</p>`);
+      if (my >= 0) return set_(base + 'picked', `<div class="big pop">${g.type === 'rps' ? RPS[my] : '✅'}</div><h1>已選：${g.type === 'rps' ? RPS_N[my] : esc(g.opt[my])}</h1><p class="muted">等待揭曉…</p>`);
+      if (set_(base + 'p', `<h2>第 ${g.round} 輪</h2>${g.type === 'minority' ? '<p class="muted">選人比較少的那邊才能活下來！</p>' : '<p class="muted">輸和平手都淘汰！</p>'}
+        <div class="gopts ${g.type}">${(g.type === 'rps' ? [0, 1, 2] : [0, 1]).map(k => `<button class="gopt o${k}" data-k="${k}">${label(k)}</button>`).join('')}</div>
+        <div class="ptimer"><div class="ptrack"><div class="pfill" id="pf"></div></div><b id="tm"></b></div>`))
+        document.querySelectorAll('.gopt').forEach(b => b.onclick = () => gSend(Number(b.dataset.k)));
+      return;
+    }
+    // show
+    const elimNow = g.elim && g.elim[ST.uid] === g.round;
+    const head = g.type === 'rps' ? `<div class="big pop">${RPS[g.throw]}</div><p class="muted">電腦出「${RPS_N[g.throw]}」${my >= 0 ? `，你出「${RPS_N[my]}」` : ''}</p>`
+      : `<div class="stat"><div>${esc(g.opt[0])}<b>${(g.counts || [])[0] || 0}</b></div><div>${esc(g.opt[1])}<b>${(g.counts || [])[1] || 0}</b></div></div>`;
+    const res = g.voided ? '<h1>😱 全部淘汰，這輪作廢！</h1><p class="muted">大家復活重來</p>' : alive ? '<h1>✅ 晉級！</h1>' : elimNow ? '<h1>❌ 淘汰了…</h1>' : '<h1>👀 觀戰中</h1>';
+    if (alive && !g.voided && ST.gBoom !== base) { ST.gBoom = base; vibe(80); }
+    return set_(base + 's' + (alive ? 1 : 0), head + res);
+  }
+  if (g.type === 'buzzer') {
+    if (g.sub !== 'open') {
+      const order = Object.entries(ST.gAll).sort((a, b) => a[1].at - b[1].at).findIndex(([id]) => id === ST.uid);
+      return set_(base + 'c' + order, `<div class="big">🔔</div><h1>${order === 0 ? '⚡ 你搶到了！' : order > 0 ? `你是第 ${order + 1} 個` : '本回合結束'}</h1><p class="muted">等待下一回合…</p>`);
+    }
+    if (ST.gAns) {
+      const order = Object.entries(ST.gAll).sort((a, b) => a[1].at - b[1].at).findIndex(([id]) => id === ST.uid);
+      if (order === 0 && ST.gBoom !== base) { ST.gBoom = base; vibe([100, 50, 200]); }
+      return set_(base + 'b' + order, `<div class="big pop">${order === 0 ? '⚡' : '🔔'}</div><h1>${order === 0 ? '你最快！搶到了！' : order > 0 ? `你是第 ${order + 1} 個` : '已按下'}</h1>`);
+    }
+    if (set_(base + 'btn', `<h1>🔔 搶答！</h1><button class="dash buzzbtn" id="bz">搶！</button>`))
+      $('bz').addEventListener('pointerdown', e => { e.preventDefault(); gSend(1); });
+  }
+}
+setInterval(() => {
+  const g = ST.game; if (!ST.state || ST.state.phase !== 'game' || !g || g.status !== 'run') return;
+  if (g.type === 'lottery' && g.spin) render();
+  if (g.type === 'stop10' && ST.st10 && !ST.st10.done && $('clk')) {
+    const el = (performance.now() - ST.st10.t0) / 1000;
+    $('clk').textContent = el < 3 ? el.toFixed(2) : '🙈 ?.??';
+    if (el >= 3) $('clkt').textContent = '碼表藏起來了！憑感覺按！';
+  }
+  if (g.type === 'stop10' && !ST.gAns && now() > g.endsAt && ST.sub.indexOf('late') < 0) render();
+  if ($('pf') && g.endsAt) {
+    const total = g.type === 'guess' ? g.dur * 1000 : g.type === 'rps' ? 8000 : 10000, left = Math.max(0, g.endsAt - now());
+    $('pf').style.width = (left / total * 100) + '%'; if ($('tm')) $('tm').textContent = Math.ceil(left / 1000);
+  }
+}, 60);
+
+/* ================= 🏃 一二三木頭人（手機端） ================= */
+const STEP = 1.6;           // 每點一下前進 1.6%（約 63 下到終點）
+const GRACE = 700;          // 紅燈後 0.7 秒內的點擊不算（網路延遲＋反應時間緩衝）
+const RT = { light:'🚦 紅綠燈', dino:'🦕 恐龍回頭', host:'🎤 真人當鬼' };
+Object.assign(ST, { race:null, rp:null, rankOff:null, resOff:null, myRank:0, myRes:null });
+function watchRace(){
+  const r = ST.race, id = r && r.id;
+  if (!id || (ST.rp && ST.rp.id === id)) return;
+  ST.rp = { id, p:0, c:0, fin:false, finSent:false, lastTap:0, frozen:0, dirty:false };
+  ST.myRank = 0; ST.myRes = null;
+  if (ST.rankOff) ST.rankOff(); if (ST.resOff) ST.resOff();
+  ST.rankOff = onValue(R(`quiz/raceRank/${id}/${ST.uid}`), x => { ST.myRank = x.val() || 0; raceUI(); });
+  ST.resOff = onValue(R(`quiz/raceResults/${id}/rows/${ST.uid}`), x => { ST.myRes = x.val(); render(); });
+  get(R(`quiz/raceProg/${id}/${ST.uid}`)).then(x => { const v = x.val(); if (v && ST.rp.id === id) { ST.rp.p = v.p || 0; ST.rp.c = v.c || 0; ST.rp.fin = !!v.fin; ST.rp.finSent = !!v.fin; } }).catch(() => {});
+}
+function renderRace(){
+  const r = ST.race;
+  if (!r) return set_('rwait', `<div class="big bounce">🏃</div><h1>準備中…</h1>`);
+  $('prog').style.display = '';
+  $('prog').textContent = RT[r.type] || '木頭人';
+  if (r.status === 'ready') return set_('rr' + r.id, `<div class="big bounce">🏃</div><h1>一二三木頭人</h1>
+    <div class="neutral" style="text-align:left;line-height:1.9;font-size:16px">🟢 綠燈：<b>狂點「衝刺」</b>往前跑<br>🔴 紅燈：<b>手指離開！</b>還在點會被抓到、往後退<br>🏁 最先到終點的人獲勝${r.type === 'host' ? '<br>🎤 這回合<b>主持人當鬼</b>，小心被騙！' : ''}</div>
+    <p class="muted">看著大螢幕，等主持人開始…</p>`);
+  if (r.status === 'done') {
+    const x = ST.myRes;
+    const medal = x ? ['🥇','🥈','🥉'][x.rank - 1] : '';
+    if (x && medal && !ST.rp.boomed) { ST.rp.boomed = true; setTimeout(boom, 300); }
+    return set_('rd' + r.id + (x ? x.rank : ''), x ? `<div class="big pop">${medal || '🏁'}</div><h1>木頭人 第 ${x.rank} 名</h1>
+      <div class="stat"><div>${x.fin != null ? '抵達時間' : '跑到'}<b>${x.fin != null ? (x.fin/1000).toFixed(1) + '″' : x.p + '%'}</b></div><div>${r.merge ? '加分' : '被抓'}<b>${r.merge ? '+' + x.pts : x.c + ' 次'}</b></div></div>
+      <p class="muted">${r.merge ? '已計入總分' : '獨立計分，頒獎時另外表揚'}</p>` : `<div class="big">🏁</div><h1>比賽結束！</h1><p class="muted">結算中…</p>`);
+  }
+  // count / run
+  if (set_('rrun' + r.id, `<div class="rlight" id="rl"></div>
+    <div class="rtrack"><div class="rbar" id="rbar"></div><span class="rman" id="rman">🏃</span><span class="rflag">🏁</span></div>
+    <div class="rinfo"><span id="rrank">—</span><span id="rpct">0%</span></div>
+    <button class="dash" id="dash">衝刺</button>
+    <div class="caught" id="caught">🚨 被抓到了！<small>往後退…</small></div>`)) {
+    const b = $('dash');
+    b.addEventListener('pointerdown', tap);
+    b.addEventListener('contextmenu', e => e.preventDefault());
+  }
+  raceUI();
+}
+function tap(e){
+  e.preventDefault();
+  const r = ST.race, L = ST.rp, t = now();
+  if (!r || r.status !== 'run' || !L || L.fin || t < L.frozen) return;
+  if (t - L.lastTap < 55) return;            // 防止連點器
+  L.lastTap = t;
+  if (r.light === 'red' && t > (r.lightAt || 0) + GRACE) {
+    L.c++; L.p = Math.max(0, L.p - 20); L.frozen = t + 1200; L.dirty = true;
+    vibe([200, 80, 200]);
+    const c = $('caught'); if (c) { c.classList.remove('show'); void c.offsetWidth; c.classList.add('show'); }
+    raceUI(); return;
+  }
+  L.p = Math.min(100, L.p + STEP); L.dirty = true;
+  if (L.p >= 100) { L.fin = true; vibe([80, 40, 80, 40, 200]); boom(); }
+  raceUI();
+}
+function raceUI(){
+  const r = ST.race, L = ST.rp; if (!r || !L || !$('rl')) return;
+  const t = now(), light = r.status === 'count' ? 'count' : (r.light || 'green');
+  const txt = r.status === 'count' ? `<b>${Math.max(1, Math.ceil((r.startAt - t) / 1000))}</b><span>準備…</span>`
+    : light === 'red' ? `<b>${r.type === 'dino' ? '🦖' : r.type === 'host' ? '👀' : '🔴'}</b><span>別動！</span>`
+    : light === 'warn' ? `<b>🦕❗</b><span>小心…</span>` : `<b>${r.type === 'dino' ? '🦕' : r.type === 'host' ? '🧍' : '🟢'}</b><span>衝！</span>`;
+  $('rl').className = 'rlight ' + light; $('rl').innerHTML = txt;
+  $('rbar').style.width = L.p + '%'; $('rman').style.left = `calc(${L.p}% * .88)`;
+  $('rman').textContent = L.fin ? '🏁' : '🏃';
+  $('rpct').textContent = Math.round(L.p) + '%';
+  $('rrank').textContent = L.fin ? '🏁 抵達終點！' : ST.myRank ? `目前第 ${ST.myRank} 名` : '—';
+  const d = $('dash');
+  d.disabled = L.fin || t < L.frozen || r.status !== 'run';
+  d.textContent = L.fin ? '完成！' : t < L.frozen ? '被抓到…' : '衝刺';
+}
+setInterval(() => { if (ST.state && ST.state.phase === 'race' && ST.race && ['count', 'run'].includes(ST.race.status)) raceUI(); }, 120);
+// 每 0.3 秒回報一次進度（不是每點一下就送，避免塞爆）
+setInterval(() => {
+  const r = ST.race, L = ST.rp;
+  if (!r || !L || r.status !== 'run' || !L.dirty || L.sending) return;
+  L.dirty = false; L.sending = true;
+  const v = { p: Math.round(L.p * 10) / 10, c: L.c };
+  if (L.fin) v.fin = serverTimestamp();
+  set(R(`quiz/raceProg/${r.id}/${ST.uid}`), v).then(() => { if (L.fin) L.finSent = true; }).catch(() => { L.dirty = true; }).finally(() => { L.sending = false; });
+}, 300);
+
 </script>
 </body>
 </html>

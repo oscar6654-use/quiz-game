@@ -137,6 +137,99 @@ button{font-family:inherit;cursor:pointer}
 .cbtn:hover{background:rgba(255,255,255,.32)}
 .cbtn.on{background:#26c6da;color:#003}
 .pausemask{position:fixed;inset:8vh 0 0 0;background:rgba(20,3,50,.72);z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
+.cbtn.race{background:linear-gradient(90deg,#ff4f7b,#ff9800)}
+.cbtn.holdbtn{background:#ff1744;font-size:2.6vh;padding:2vh 2.4vw;user-select:none;touch-action:none}
+.rtypes{display:grid;gap:8px}
+.rt{display:flex!important;gap:10px;align-items:center;border:2px solid #eee;border-radius:12px;padding:10px 12px;cursor:pointer;font-weight:500!important}
+.rt:has(input:checked){border-color:#7b1fa2;background:#f6efff}
+.rt input{width:auto}.rt b{min-width:120px}.rt small{color:#777}
+.rready,.rdone{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4vh;text-align:center}
+.rbig{font-size:8vh;font-weight:900;text-shadow:0 .6vh 0 rgba(0,0,0,.25)}
+.rtype{font-size:4.4vh;font-weight:900;color:var(--gold)}
+.rrules{background:rgba(255,255,255,.12);border-radius:2vh;padding:2.4vh 3vw;font-size:3.2vh;line-height:1.9;text-align:left}
+.rrules b{color:var(--gold)}
+.rmeta{font-size:2.4vh;opacity:.85}
+.race{height:100%;display:flex;flex-direction:column;gap:1.4vh;position:relative}
+.race.red::before{content:'';position:fixed;inset:0;background:radial-gradient(circle,transparent 40%,rgba(255,23,68,.55));pointer-events:none;z-index:1;animation:pop .4s}
+.rtop{display:flex;align-items:center;gap:2vw;height:13vh}
+.rmsg{font-size:5.4vh;font-weight:900;line-height:1.1}
+.race.red .rmsg{color:#ff5c7a;animation:shake .4s infinite}
+.race.warn .rmsg{color:#ffd54a}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-.6vw)}75%{transform:translateX(.6vw)}}
+.rtimer{font-size:3vh;background:rgba(0,0,0,.25);padding:1vh 1.6vw;border-radius:99px}.rtimer b{font-size:4.6vh;color:var(--gold)}
+.tlight{display:flex;gap:1.2vh;background:#222;padding:1.2vh;border-radius:6vh;border:.4vh solid #555}
+.lamp{width:9vh;height:9vh;border-radius:50%;background:#444;display:block}
+.lamp.r.on{background:#ff1744;box-shadow:0 0 4vh #ff1744}.lamp.g.on{background:#00e676;box-shadow:0 0 4vh #00e676}
+.ghost{font-size:11vh;line-height:1;transition:transform .3s}
+.ghost.green{transform:scaleX(-1)}
+.ghost.warn{animation:shake .25s infinite}
+.ghost.red{transform:scale(1.25)}
+.rbody{flex:1;display:flex;gap:1.4vw;min-height:0}
+.track{flex:1;position:relative;background:rgba(255,255,255,.08);border-radius:2vh;padding:1vh 1vw;display:flex;flex-direction:column;justify-content:space-around}
+.lane{position:relative;flex:1;border-bottom:.2vh dashed rgba(255,255,255,.18);display:flex;align-items:center}
+.ln{width:3.4vh;height:3.4vh;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:1.8vh;font-weight:900;position:relative;z-index:2}
+.lrun{position:absolute;top:50%;transform:translateY(-50%);margin-left:4.6vh;display:flex;align-items:center;gap:.4vw;transition:left .35s linear;white-space:nowrap}
+.rn{font-size:3.8vh;display:inline-block;transform:scaleX(-1)}.rn.fin{transform:none}
+.lrun small{font-size:1.9vh;font-weight:700;background:rgba(0,0,0,.35);padding:.2vh .6vw;border-radius:99px}
+.goal{position:absolute;top:0;bottom:0;right:3vw;width:.6vh;background:repeating-linear-gradient(#fff 0 1vh,#222 1vh 2vh)}
+.rrank{width:24vw;background:rgba(0,0,0,.3);border-radius:2vh;padding:1.4vh 1.2vw;overflow:hidden}
+.rrt{font-size:2.2vh;font-weight:900;margin-bottom:1vh;color:var(--gold)}
+.rrk{display:flex;align-items:center;gap:.8vw;font-size:2.2vh;padding:.5vh 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.rrk span{width:3vh;text-align:center;font-weight:900}.rrk b{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rrk em{font-style:normal;color:var(--gold);font-weight:900}
+.rrk.t1 span{color:#ffd54a}.rrk.t2 span{color:#cfd8dc}.rrk.t3 span{color:#ffab76}
+.crowd{height:4vh;display:flex;align-items:center;gap:1vw}.cl{font-size:1.8vh;opacity:.8;white-space:nowrap}
+.cbar{flex:1;position:relative;height:1.4vh;background:rgba(255,255,255,.1);border-radius:99px;margin-right:25vw}
+.cbar i{position:absolute;top:-.3vh;width:2vh;height:2vh;border-radius:50%;margin-left:-1vh;transition:left .35s linear;border:.2vh solid #fff}
+.rmid{flex:1;display:flex;flex-direction:column;gap:.8vh;min-width:0}
+.ticker{display:flex;gap:.8vw;height:3.4vh;overflow:hidden}
+.ticker div{background:#ff1744;padding:.4vh 1vw;border-radius:99px;font-weight:900;font-size:1.9vh;white-space:nowrap;animation:pop .4s}
+.rpod{display:flex;gap:3vw;align-items:flex-end}
+.rp{background:rgba(255,255,255,.14);border-radius:2vh;padding:2vh 2.4vw;min-width:18vw}
+.rp1{transform:scale(1.15);background:rgba(255,213,74,.25)}
+.rp .m{font-size:8vh}.rp .n{font-size:4vh;font-weight:900}.rp .x{font-size:2.2vh;opacity:.85}
+.rrest{display:flex;flex-wrap:wrap;gap:1vh 2vw;justify-content:center;font-size:2.4vh;max-width:80vw}
+.gpick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.gcard{display:flex!important;flex-direction:column;gap:2px;border:2px solid #eee;border-radius:12px;padding:10px 12px;cursor:pointer;font-weight:500!important}
+.gcard:has(input:checked){border-color:#7b1fa2;background:#f6efff}
+.gcard input{display:none}.gcard b{font-size:16px}.gcard small{color:#777;line-height:1.4}
+.g2{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0}
+.gcen{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.6vh;text-align:center}
+.gq{font-size:4.4vh;font-weight:900;max-width:85vw;line-height:1.35}.gq b{color:var(--gold)}
+.gcount{font-size:3vh}.gcount b{font-size:9vh;color:var(--gold);vertical-align:middle;margin:0 .5vw}
+.gtl{display:flex;align-items:center;gap:1.4vw;width:70vw}
+.gtt{flex:1;height:2vh;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden}
+.gtf{height:100%;width:100%;background:linear-gradient(90deg,#ffd54a,#ff9800);transition:width .2s linear}
+.gtn{font-size:3vh}.gtn b{font-size:5vh;color:var(--gold)}
+.ground{font-size:3.6vh;font-weight:700;background:rgba(0,0,0,.25);padding:1vh 2.4vw;border-radius:99px}.ground b{color:var(--gold);font-size:4.6vh}
+.ground .live{color:#7CFF9B;animation:pop .6s infinite alternate}
+.rpsq{font-size:20vh;line-height:1}.rpsq small{display:block;font-size:4vh;font-weight:900}
+.rpsspin{display:inline-block;animation:rpsx .9s steps(3) infinite}
+@keyframes rpsx{0%{content:'✊'}33%{transform:rotate(-15deg)}66%{transform:rotate(15deg)}}
+.rpsc{display:flex;gap:3vw}.rpsc div{background:rgba(255,255,255,.12);border-radius:2vh;padding:1.6vh 2.6vw;display:flex;flex-direction:column;align-items:center}
+.rpsc b{font-size:9vh}.rpsc span{font-size:3vh;font-weight:900}
+.rpsc .win{background:#18b04a;box-shadow:0 0 0 .5vh #fff}.rpsc .lose{opacity:.4}
+.minq{display:flex;align-items:center;gap:3vw}
+.mo{min-width:28vw;padding:4vh 3vw;border-radius:3vh;font-size:6vh;font-weight:900;box-shadow:0 1vh 0 rgba(0,0,0,.3);display:flex;flex-direction:column;gap:1vh;transition:all .5s}
+.mo span{font-size:3.4vh}.m0{background:var(--B)}.m1{background:var(--A)}
+.mo.win{background:#18b04a;transform:scale(1.08);box-shadow:0 0 0 .6vh #fff,0 1vh 0 rgba(0,0,0,.3)}.mo.lose{opacity:.35;filter:grayscale(.7)}
+.vs{font-size:6vh;font-weight:900;color:var(--gold)}
+.gres{font-size:3.6vh;font-weight:700}.gres b{color:var(--gold)}
+.gans{font-size:4vh;font-weight:700}.gans b{font-size:12vh;color:var(--gold);margin:0 1vw;vertical-align:middle;animation:pop .8s both}
+.lot{height:100%;display:grid;grid-template-columns:1fr 26vw;gap:3vw;align-items:center}
+.lotbox{text-align:center;background:rgba(0,0,0,.3);border:.8vh solid var(--gold);border-radius:4vh;padding:8vh 2vw;box-shadow:0 0 6vh rgba(255,213,74,.4)}
+.lotname{font-size:14vh;font-weight:900;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lotname.spin{opacity:.85;filter:blur(.15vh)}.lotname.hit{color:var(--gold);animation:pop .7s both}
+.lotsub{font-size:3.6vh;margin-top:2vh;font-weight:700}
+.lotlist{background:rgba(255,255,255,.1);border-radius:2vh;padding:2vh 1.6vw;max-height:70vh;overflow:auto}
+.lw{display:flex;gap:1vw;align-items:center;font-size:2.8vh;font-weight:700;padding:.8vh 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.lw span{background:var(--gold);color:#3a1500;border-radius:50%;width:4vh;height:4vh;display:flex;align-items:center;justify-content:center;font-size:2vh;font-weight:900}
+.buzz{display:flex;flex-direction:column;gap:1.6vh;width:60vw}
+.bz{display:flex;align-items:center;gap:2vw;background:rgba(255,255,255,.14);border-radius:2vh;padding:2vh 2.4vw;font-size:4vh;animation:slide .4s both}
+.bz span{font-weight:900;width:5vh}.bz b{flex:1;text-align:left}.bz em{font-style:normal;font-size:2.6vh;color:var(--gold)}
+.bz.bzr0{background:linear-gradient(90deg,#ff9800,#ff4f7b);font-size:6vh;transform:scale(1.04)}
+.bwait{font-size:4vh;opacity:.7;animation:pop 1s infinite alternate}
+.xwin{display:flex;flex-wrap:wrap;gap:2vh 4vw;justify-content:center;max-width:90vw}
+.xw{display:flex;flex-direction:column;align-items:center}.xw small{font-size:2.8vh;opacity:.9}.xw b{color:var(--gold);font-weight:900;animation:pop .8s both}
 .pausemask div{font-size:22vh;line-height:1}.pausemask p{font-size:6vh;font-weight:900}.pausemask small{font-size:2.4vh;opacity:.8}
 .qtext{white-space:pre-line}
 .opt>span:not(.s){flex:1}
@@ -202,11 +295,37 @@ button{font-family:inherit;cursor:pointer}
     <button class="cbtn" id="prevBtn" title="上一步（←）">⏮ 上一步</button>
     <button class="cbtn" id="pauseBtn" title="暫停／繼續（P）">⏸ 暫停</button>
     <button class="cbtn" id="endBtn" title="時間不夠時，跳過剩下的題目直接頒獎">🏁 直接頒獎</button>
+    <button class="cbtn race" id="raceBtn" title="插入一場小遊戲（木頭人、抽獎、猜拳…）">🎮 小遊戲</button>
+    <button class="cbtn" id="gEndBtn" title="結束這個小遊戲">⏹ 結束遊戲</button>
+    <button class="cbtn holdbtn" id="holdBtn" title="按住＝紅燈（也可以按住空白鍵）">✋ 按住＝紅燈</button>
     <button class="next" id="next">開始 ▶</button>
   </div>
   <div class="pausemask" id="pausemask"><div>⏸</div><p>暫停中</p><small>按「繼續」或 P 鍵恢復計時</small></div>
 </div>
 
+<div class="modal" id="gameModal"><div class="panel" style="width:min(780px,94vw)">
+  <h3>🎮 選擇小遊戲</h3>
+  <div class="gpick" id="gPick"></div>
+  <div id="gOpts"></div>
+  <div class="acts"><button class="b2" id="gCancel">取消</button><button class="b1" id="gGo">下一步 ▶</button></div>
+</div></div>
+<div class="modal" id="raceModal"><div class="panel" style="width:min(640px,94vw)">
+  <h3>🏃 一二三木頭人</h3>
+  <label>回合類型</label>
+  <div class="rtypes">
+    <label class="rt"><input type="radio" name="rtype" value="light" checked><b>🚦 紅綠燈</b><small>系統隨機切換燈號，最公平</small></label>
+    <label class="rt"><input type="radio" name="rtype" value="dino"><b>🦕 恐龍回頭</b><small>轉頭前會先抖一下，給你一點預警</small></label>
+    <label class="rt"><input type="radio" name="rtype" value="host"><b>🎤 真人當鬼</b><small>主持人按住空白鍵（或畫面按鈕）＝紅燈，可以故意騙人</small></label>
+  </div>
+  <div class="g" style="grid-template-columns:1fr 1fr;margin-top:12px">
+    <div><label>比賽時間</label><select id="rDur"><option value="30">30 秒</option><option value="45" selected>45 秒</option><option value="60">60 秒</option><option value="90">90 秒</option></select></div>
+    <div><label>成績</label>
+      <label style="font-weight:500"><input type="checkbox" id="rMerge" checked style="width:auto"> 計入問答總分</label>
+      <div class="tip" style="margin:2px 0 0">勾選：第 1 名 +1000，之後每名少 50（抵達終點至少 300）。<br>不勾：獨立計分，頒獎典禮另外表揚木頭人冠軍。</div></div>
+  </div>
+  <div class="tip">玩法：綠燈狂點「衝刺」前進；紅燈還在點就被抓到，往後退一段。網路延遲有 0.7 秒緩衝。</div>
+  <div class="acts"><button class="b2" id="rCancel">取消</button><button class="b1" id="rGo">準備開始 ▶</button></div>
+</div></div>
 <div class="modal" id="modal"><div class="panel">
   <h3>⚙️ 題庫與設定</h3>
   <div class="g">
@@ -326,6 +445,10 @@ async function enter(){
   onValue(R('quiz/players'), s => { H.players = s.val() || {}; schedule(); });
   onValue(R('quiz/reveal'),  s => { H.reveal = s.val(); schedule(); });
   onValue(R('quiz/scores'),  s => { H.scores = s.val() || {}; schedule(); });
+  onValue(R('quiz/race'),        s => { H.race = s.val(); watchRaceProg(); schedule(); });
+  onValue(R('quiz/raceResults'), s => { H.raceResults = s.val() || {}; schedule(); });
+  onValue(R('quiz/game'),        s => { H.game = s.val(); watchGameAns(); schedule(); });
+  onValue(R('quiz/gameResults'), s => { H.gameResults = s.val() || {}; schedule(); });
   onValue(R('quiz/state'),   s => {
     H.state = s.val();
     if (!H.state) { resetGame(); return; }
@@ -507,6 +630,8 @@ $('saveBtn').onclick = async () => {
 async function resetGame(){
   const sid = Math.random().toString(36).slice(2, 8);
   await update(R('/'), { 'quiz/players': null, 'quiz/answers': null, 'quiz/scores': null, 'quiz/reveal': null,
+    'quiz/race': null, 'quiz/raceProg': null, 'quiz/raceRank': null, 'quiz/raceResults': null,
+    'quiz/game': null, 'quiz/gameAns': null, 'quiz/gameResults': null,
     'quiz/state': { sid, key:'', phase:'lobby', qi:-1, total:H.qs.length, podium:0, startAt:0, endsAt:0 } });
 }
 async function startQ(qi){
@@ -623,6 +748,8 @@ function build(){
   }
   if (s.phase === 'reveal') d.reveal = H.reveal;
   if (s.phase === 'board' || s.phase === 'final') d.board = boardData();
+  if (s.phase === 'race') d.race = H.race;
+  if (s.phase === 'game') d.game = H.game;
   return d;
 }
 
@@ -634,7 +761,11 @@ $('csvBtn').onclick = async () => {
     const logObj = (await get(R('hostlog/' + H.state.sid))).val() || {};
     const log = [].concat(...Object.values(logObj).map(v => Object.values(v || {})));
     const text = csv([['【最終排名】'], ['名次','暱稱','桌號','總分'], ...rk.map(p => [p.r, p.n, p.t || '', p.s]),
-      [], ['【作答紀錄】'], ['題號','題目','暱稱','桌號','作答','對錯','秒數','得分'], ...log.map(x => [x.q, x.text, x.n, x.t, x.a, x.ok, x.sec, x.pts])]);
+      [], ['【作答紀錄】'], ['題號','題目','暱稱','桌號','作答','對錯','秒數','得分'], ...log.map(x => [x.q, x.text, x.n, x.t, x.a, x.ok, x.sec, x.pts]),
+      ...[].concat(...Object.values(H.raceResults || {}).sort((a,b) => a.at - b.at).map((r, i) => [[], [`【木頭人 第 ${i+1} 場】${RACE_TYPES[r.type] ? RACE_TYPES[r.type].name : ''}　${r.merge ? '計入總分' : '獨立計分'}`],
+        ['名次','暱稱','桌號','進度%','抵達秒數','被抓次數','得分'], ...Object.values(r.rows || {}).map(x => [x.rank, x.n, x.t || '', x.p, x.fin == null ? '' : (x.fin/1000).toFixed(1), x.c, r.merge ? x.pts : ''])])),
+      ...[].concat(...Object.values(H.gameResults || {}).sort((a,b) => a.at - b.at).map(r => [[], [`【${(GAMES[r.type] || {}).name || r.type}】${r.title ? r.title + '　' : ''}${GAMES[r.type] && GAMES[r.type].score ? (r.merge ? '計入總分' : '獨立計分') : ''}`],
+        ['名次','暱稱','桌號','作答／結果','差距','得分'], ...Object.values(r.rows || {}).sort((a,b) => a.rank - b.rank).map(x => [x.rank, x.n, x.t || '', x.v == null ? '' : x.v, x.d == null ? '' : x.d, r.merge ? x.pts : ''])]))]);
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['﻿' + text], { type:'text/csv;charset=utf-8' }));
     a.download = `${H.bank.title}_成績_${new Date().toISOString().slice(0,10)}.csv`; a.click();
@@ -644,7 +775,7 @@ $('csvBtn').onclick = async () => {
 /* ---------- 下一步 ---------- */
 function apply(d){
   H.d = d;
-  const s = d.state, k = `${s.sid}|${s.phase}|${s.qi}|${s.podium||0}`;
+  const s = d.state, k = `${s.sid}|${s.phase}|${s.qi}|${s.podium||0}|${s.phase === 'race' && H.race ? H.race.id + H.race.status + (H.raceResults[H.race.id] ? 'R' : '') : ''}${s.phase === 'game' && H.game ? [H.game.id, H.game.status, H.game.sub || '', H.game.round || 0, H.gameResults[H.game.id] ? 'R' : ''].join(':') : ''}`;
   if (k !== H.key) { const prev = H.key; H.key = k; renderStage(prev); }
   update_();
 }
@@ -656,20 +787,26 @@ async function next(){
   else if (s.phase === 'question') p = doReveal();
   else if (s.phase === 'reveal') p = setPhase('board');
   else if (s.phase === 'board') p = s.qi + 1 < total ? startQ(s.qi + 1) : setPhase('final', { podium: 0 });
+  else if (s.phase === 'race') p = raceNext();
+  else if (s.phase === 'game') p = gameNext();
   else if (s.phase === 'final') {
     if ((s.podium||0) >= maxPodium()) {
       if (!confirm('再玩一次？\n\n・題目會從第 1 題重新開始\n・玩家需要重新掃碼加入，分數歸零\n・這一場的成績請先按「📥 下載成績」保存')) return;
       H.seen.clear(); p = resetGame();
     } else p = setPhase('final', { podium: (s.podium||0) + 1 });
   }
+  if (!p) return;
   H.busy = true; $('next').disabled = true;
   try { await p; } catch(e) { err(e.message || '連線失敗，請再按一次'); }
   H.busy = false; $('next').disabled = false;
 }
 $('next').onclick = next;
+const hostGhost = () => H.state && H.state.phase === 'race' && H.race && H.race.type === 'host' && H.race.status === 'run';
+document.addEventListener('keyup', e => { if (e.code === 'Space' && hostGhost()) { e.preventDefault(); setGhost(false); } });
 document.addEventListener('keydown', e => {
-  if ($('modal').style.display === 'flex' || $('app').style.display === 'none') return;
-  if (e.code === 'Space' || e.key === 'ArrowRight') { e.preventDefault(); next(); }
+  if ([...document.querySelectorAll('.modal')].some(m => m.style.display === 'flex') || $('app').style.display === 'none') return;
+  if (e.code === 'Space' && hostGhost()) { e.preventDefault(); if (!e.repeat) setGhost(true); return; }
+  if (e.code === 'Space' || e.key === 'ArrowRight') { e.preventDefault(); if (!e.repeat) next(); }
   else if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
   else if (e.key === 'p' || e.key === 'P') { e.preventDefault(); togglePause().catch(x => err(x.message)); }
 });
@@ -680,7 +817,498 @@ $('resetBtn').onclick = async () => {
   H.seen.clear();
   try { await resetGame(); $('modal').style.display = 'none'; } catch(e) { err(e.message); }
 };
-function maxPodium(){ const b = H.d.board; return (b && b.tables && b.tables.length > 1) ? 4 : 3; }
+// 沒有計入總分的木頭人／小遊戲，頒獎時另外表揚冠軍
+function sepExtras(){
+  const a = Object.values(H.raceResults || {}).filter(r => !r.merge && r.rows && Object.values(r.rows).length).map(r => ({ at:r.at, name:'🏃 木頭人・' + RACE_TYPES[r.type].name.replace(/^\S+\s/, ''), rows:r.rows }));
+  const b = Object.values(H.gameResults || {}).filter(r => !r.merge && GAMES[r.type] && GAMES[r.type].score && r.rows && Object.values(r.rows).length).map(r => ({ at:r.at, name:GAMES[r.type].name, rows:r.rows }));
+  return a.concat(b).sort((x, y) => x.at - y.at);
+}
+function podiumKinds(){ const b = H.d && H.d.board, k = ['p3','p2','p1']; if (b && b.tables && b.tables.length > 1) k.push('table'); if (sepExtras().length) k.push('race'); return k; }
+function maxPodium(){ return podiumKinds().length; }
+
+
+/* ================= 🏃 一二三木頭人 ================= */
+const RACE_TYPES = {
+  light: { name:'🚦 紅綠燈', red:'紅燈！別動！', green:'綠燈！衝！' },
+  dino:  { name:'🦕 恐龍回頭', red:'恐龍轉身了！別動！', green:'恐龍背對中，衝！', warn:'恐龍好像要轉頭了…' },
+  host:  { name:'🎤 真人當鬼', red:'主持人回頭了！別動！', green:'主持人背對中，衝！' }
+};
+Object.assign(H, { race:null, raceProg:{}, raceProgOff:null, raceProgId:'', raceResults:{}, lightNext:0, lightFor:'', caughtSeen:{}, rankAt:0, raceEnding:false, raceBusy:false, ticker:[] });
+const rnd = (a, b) => a + Math.random() * (b - a);
+function watchRaceProg(){
+  const r = H.race, id = r && ['count', 'run', 'done'].includes(r.status) ? r.id : '';
+  if (id === H.raceProgId) return;
+  if (H.raceProgOff) H.raceProgOff();
+  H.raceProgId = id; H.raceProg = {}; H.caughtSeen = {}; H.ticker = []; H.raceProgOff = null;
+  if (id) H.raceProgOff = onValue(R('quiz/raceProg/' + id), s => { H.raceProg = s.val() || {}; schedule(); });
+}
+function raceRows(){
+  const pr = H.raceProg || {};
+  return rosterList().map(p => { const g = pr[p.id] || {}; return { id:p.id, n:p.n, t:p.t, p:Math.min(100, Number(g.p) || 0), fin:g.fin || 0, c:g.c || 0 }; })
+    .sort((a, b) => (a.fin && b.fin) ? a.fin - b.fin : a.fin ? -1 : b.fin ? 1 : b.p - a.p);
+}
+function backFromExtra(){
+  const s = H.state, b = s.back || { phase:'lobby', qi:-1 };
+  return set(R('quiz/state'), b.phase === 'board'
+    ? { sid:s.sid, key:s.sid + '_' + b.qi, phase:'board', qi:b.qi, total:H.qs.length, podium:0, startAt:0, endsAt:0 }
+    : { sid:s.sid, key:'', phase:'lobby', qi:-1, total:H.qs.length, podium:0, startAt:0, endsAt:0 });
+}
+$('rCancel').onclick = () => $('raceModal').style.display = 'none';
+$('rGo').onclick = async () => {
+  const type = document.querySelector('input[name=rtype]:checked').value;
+  const s = H.state, id = 'r' + Date.now().toString(36);
+  const back = s.phase === 'lobby' ? { phase:'lobby', qi:-1 } : { phase:'board', qi:s.qi };
+  try {
+    await update(R('/'), { 'quiz/race': { id, type, dur:Number($('rDur').value) || 45, merge:$('rMerge').checked, status:'ready', light:'green', lightAt:0, startAt:0, endsAt:0 },
+      'quiz/state/phase': 'race', 'quiz/state/back': back, 'quiz/state/paused': false });
+    $('raceModal').style.display = 'none';
+  } catch(e) { err('開始失敗：' + e.message); }
+};
+async function raceNext(){
+  const r = H.race, s = H.state; if (!r) return;
+  if (r.status === 'ready') {
+    const t = now(); H.lightFor = '';
+    return update(R('quiz/race'), { status:'count', startAt:t + 4000, endsAt:t + 4000 + r.dur * 1000, light:'green', lightAt:t + 4000 });
+  }
+  if (r.status === 'count' || r.status === 'run') { if (!confirm('提早結束這一場木頭人，直接結算？')) return; return finishRace(); }
+  if (r.status === 'done') return backFromExtra();
+}
+async function finishRace(){
+  if (H.raceEnding || !H.race) return;
+  H.raceEnding = true;
+  try {
+    const r = H.race;
+    H.raceProg = (await get(R('quiz/raceProg/' + r.id))).val() || {};
+    const rows = raceRows();
+    const res = {}, rankMap = {};
+    rows.forEach((x, i) => {
+      const rank = i + 1, pts = x.fin ? Math.max(300, 1000 - (rank - 1) * 50) : Math.round(x.p * 3);
+      res[x.id] = { n:x.n, t:x.t || 0, p:Math.round(x.p), fin:x.fin ? Math.max(0, x.fin - r.startAt) : null, c:x.c, rank, pts };
+      rankMap[x.id] = rank;
+    });
+    const up = { 'quiz/race/status':'done', 'quiz/race/light':'green', [`quiz/raceResults/${r.id}`]: { type:r.type, merge:!!r.merge, at:Date.now(), rows:res }, [`quiz/raceRank/${r.id}`]: rankMap };
+    if (r.merge) { const sc = Object.assign({}, H.scores); Object.keys(res).forEach(id => sc[id] = (sc[id] || 0) + res[id].pts); up['quiz/scores'] = sc; }
+    await update(R('/'), up);
+    sfx.fan();
+  } catch(e) { err('結算失敗：' + e.message); }
+  H.raceEnding = false;
+}
+function setLight(light){ return update(R('quiz/race'), { light, lightAt: now() }).catch(e => err(e.message)); }
+function setGhost(red){ if (!hostGhost()) return; if ((H.race.light === 'red') !== red) setLight(red ? 'red' : 'green'); }
+$('holdBtn').addEventListener('pointerdown', e => { e.preventDefault(); setGhost(true); });
+['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => $('holdBtn').addEventListener(ev, () => setGhost(false)));
+
+// 計時、燈號、結束判斷
+setInterval(() => {
+  const r = H.race; if (!H.state || H.state.phase !== 'race' || !r) return;
+  const t = now();
+  if (r.status === 'count') {
+    const n = Math.ceil((r.startAt - t) / 1000), cd = $('rcd');
+    if (cd) { cd.style.display = 'flex'; $('rcdn').textContent = Math.max(1, n); }
+    if (n !== H.tickSec) { H.tickSec = n; sfx.tick(); }
+    if (t >= r.startAt && !H.raceBusy) { H.raceBusy = true; update(R('quiz/race'), { status:'run' }).finally(() => H.raceBusy = false); sfx.go(); }
+    return;
+  }
+  if (r.status !== 'run') return;
+  const left = Math.max(0, r.endsAt - t);
+  if ($('rtime')) $('rtime').textContent = Math.ceil(left / 1000);
+  if (r.type !== 'host') {
+    if (H.lightFor !== r.id) { H.lightFor = r.id; H.lightNext = Math.max(t, r.startAt) + rnd(2500, 5000); }
+    if (t >= H.lightNext && !H.raceBusy) {
+      let nx, dur;
+      if (r.light === 'green') { nx = r.type === 'dino' ? 'warn' : 'red'; dur = nx === 'warn' ? 800 : rnd(1500, 3000); }
+      else if (r.light === 'warn') { nx = 'red'; dur = rnd(1500, 3000); }
+      else { nx = 'green'; dur = rnd(2500, 5000); }
+      H.lightNext = t + dur; setLight(nx);
+    }
+  }
+  const rows = raceRows();
+  if (t - H.rankAt > 1500 && rows.length) {
+    H.rankAt = t; const m = {}; rows.forEach((x, i) => m[x.id] = i + 1);
+    update(R('quiz/raceRank/' + r.id), m).catch(() => {});
+  }
+  if ((left <= 0 || (rows.length && rows.every(x => x.fin))) && !H.raceEnding) finishRace();
+}, 150);
+
+const lightHTML = r => {
+  const L = r.light || 'green';
+  if (r.type === 'light') return `<div class="tlight"><span class="lamp r${L === 'red' ? ' on' : ''}"></span><span class="lamp g${L === 'green' ? ' on' : ''}"></span></div>`;
+  if (r.type === 'dino') return `<div class="ghost dino ${L}">${L === 'red' ? '🦖' : '🦕'}</div>`;
+  return `<div class="ghost host ${L}">${L === 'red' ? '👀' : '🧍'}</div>`;
+};
+function renderRace(){
+  const r = H.race, st = $('stage');
+  if (!r) { st.innerHTML = ''; return; }
+  const T = RACE_TYPES[r.type] || RACE_TYPES.light;
+  if (r.status === 'ready') {
+    st.innerHTML = `<div class="rready"><div class="rbig">🏃 一二三木頭人</div><div class="rtype">${T.name}</div>
+      <div class="rrules"><div>📱 綠燈：<b>狂點手機上的「衝刺」</b>往前跑</div><div>🛑 紅燈：<b>手指離開按鈕！</b>還在點就被抓到，往後退</div><div>🏁 最先跑到終點的人獲勝</div>
+      ${r.type === 'host' ? '<div>🎤 這回合由<b>主持人當鬼</b>，小心被騙！</div>' : ''}</div>
+      <div class="rmeta">⏱ ${r.dur} 秒　｜　${r.merge ? '✅ 成績計入總分' : '🏅 獨立計分，另外頒獎'}　｜　👥 ${rosterList().length} 人準備中</div></div>`;
+    $('next').textContent = '開始 ▶';
+    return;
+  }
+  if (r.status === 'count' || r.status === 'run') {
+    st.innerHTML = `<div class="race ${r.light}" id="race"><div class="rtop"><div id="rlight"></div><div class="rmid"><div class="rmsg" id="rmsg"></div><div class="ticker" id="ticker"></div></div><div class="rtimer">⏱ <b id="rtime">${r.dur}</b> 秒</div></div>
+      <div class="rbody"><div class="track" id="track"></div><div class="rrank"><div class="rrt">即時排行</div><div id="rrank"></div></div></div>
+      <div class="crowd" id="crowd"></div></div>
+      <div class="cdover" id="rcd" style="display:${r.status === 'count' ? 'flex' : 'none'}"><div class="n" id="rcdn">3</div><p>${T.name}　準備！</p></div>`;
+    $('next').textContent = '提早結束 ⏹';
+    H.tickSec = -1;
+    return;
+  }
+  // done
+  const rr = H.raceResults[r.id], rows = rr ? Object.values(rr.rows || {}).sort((a, b) => a.rank - b.rank) : [];
+  const top3 = rows.slice(0, 3), rest = rows.slice(3, 10);
+  const medal = ['🥇','🥈','🥉'];
+  st.innerHTML = `<div class="rdone"><div class="rbig">🏁 ${T.name} 結果</div>
+    <div class="rpod">${top3.map((x, i) => `<div class="rp rp${i+1}"><div class="m">${medal[i]}</div><div class="n">${esc(x.n)}</div><div class="x">${x.fin != null ? (x.fin/1000).toFixed(1) + ' 秒抵達' : '進度 ' + x.p + '%'}${r.merge ? '・+' + x.pts : ''}</div></div>`).join('') || '<div style="opacity:.6">沒有人參加</div>'}</div>
+    <div class="rrest">${rest.map(x => `<span>${x.rank}. ${esc(x.n)}</span>`).join('')}</div>
+    <div class="rmeta">${r.merge ? '✅ 已計入問答總分（第 1 名 +1000，依名次遞減）' : '🏅 獨立計分：頒獎典禮時會另外表揚木頭人冠軍'}</div></div>`;
+  $('next').textContent = H.state.back && H.state.back.phase === 'board' ? '回到問答 ▶' : '回到大廳 ▶';
+  if (top3.length) setTimeout(() => boom(true), 300);
+}
+function updateRace(){
+  const r = H.race; if (!r || !['count', 'run'].includes(r.status) || !$('track')) return;
+  const T = RACE_TYPES[r.type] || RACE_TYPES.light, L = r.light || 'green';
+  $('race').className = 'race ' + L;
+  if ($('rlight').dataset.k !== r.type + L) { $('rlight').dataset.k = r.type + L; $('rlight').innerHTML = lightHTML(r); if (r.status === 'run' && L === 'red') sfx.ding(); }
+  $('rmsg').textContent = r.status === 'count' ? '準備…' : (T[L] || T.green);
+  const rows = raceRows(), lanes = rows.slice(0, 12);
+  $('track').innerHTML = lanes.map((x, i) => `<div class="lane"><span class="ln">${i+1}</span>
+      <div class="lrun" style="left:calc(${x.p}% * .86)"><span class="rn${x.fin ? ' fin' : ''}">${x.fin ? '🏁' : '🏃'}</span><small>${esc(x.n)}</small></div></div>`).join('')
+    + '<div class="goal"></div>';
+  $('rrank').innerHTML = rows.slice(0, 10).map((x, i) => `<div class="rrk${i < 3 ? ' t' + (i+1) : ''}"><span>${i+1}</span><b>${esc(x.n)}</b><em>${x.fin ? '🏁' : Math.round(x.p) + '%'}</em></div>`).join('');
+  const others = rows.slice(12);
+  $('crowd').innerHTML = others.length ? `<span class="cl">其他 ${others.length} 人</span><div class="cbar">${others.map(x => `<i style="left:${x.p}%;background:${TCOL[hash(x.n) % TCOL.length]}"></i>`).join('')}</div>` : '';
+  rows.forEach(x => {
+    const was = H.caughtSeen[x.id] || 0;
+    if (x.c > was) { if (was || x.c) H.ticker.unshift(`🚨 ${x.n} 被抓到了！`); H.ticker = H.ticker.slice(0, 3); }
+    H.caughtSeen[x.id] = x.c;
+  });
+  $('ticker').innerHTML = H.ticker.map(t => `<div>${esc(t)}</div>`).join('');
+}
+
+
+/* ================= 🎮 小遊戲（抽獎、停在 10 秒、猜拳、猜數字、少數決、搶答鈴） ================= */
+const GAMES = {
+  lottery:  { name:'🎰 幸運大抽獎', score:false, desc:'從已加入的人裡隨機抽出，抽過的人不會重複' },
+  stop10:   { name:'⏱️ 停在 10 秒', score:true,  desc:'碼表跑 3 秒就隱藏，憑感覺停在 10.00 秒，最接近的贏' },
+  rps:      { name:'✊ 猜拳大會',   score:true,  desc:'全場跟電腦猜拳，輸和平手都淘汰，猜到剩最後一人' },
+  guess:    { name:'🔢 猜數字',     score:true,  desc:'猜一個數字，最接近正確答案的贏' },
+  minority: { name:'🦄 少數決生存戰', score:true, desc:'二選一，選人比較少的那邊才能活下來' },
+  buzzer:   { name:'🔔 搶答鈴',     score:false, desc:'主持人開放後，最快按下的人搶到回答權' }
+};
+const RPS = ['✊', '✌️', '✋'], RPS_N = ['石頭', '剪刀', '布'];
+const MINORITY_DEFAULT = ['咖啡｜茶', '貓派｜狗派', '早鳥｜夜貓子', '山｜海', '火鍋｜燒肉', '甜粽｜鹹粽', '先洗頭｜先洗身體', '搭電梯｜爬樓梯', '吃到飽｜精緻套餐', '夏天｜冬天'].join('\n');
+Object.assign(H, { game:null, gameAns:{}, gameAnsKey:'', gameAnsOff:null, gameResults:{}, gameBusy:false, gameSecret:{}, spinDone:0, gameFinishing:false });
+
+function watchGameAns(){
+  const k = H.game && H.game.key ? H.game.key : '';
+  if (k === H.gameAnsKey) return;
+  if (H.gameAnsOff) H.gameAnsOff();
+  H.gameAnsKey = k; H.gameAns = {}; H.gameAnsOff = null;
+  if (k) H.gameAnsOff = onValue(R('quiz/gameAns/' + k), s => { H.gameAns = s.val() || {}; schedule(); });
+}
+
+/* ---- 選單 ---- */
+$('raceBtn').onclick = () => {
+  if (!H.state || !['lobby', 'reveal', 'board'].includes(H.state.phase)) return;
+  if (!rosterList().length) return err('還沒有玩家加入');
+  const all = Object.assign({ race:{ name:'🏃 一二三木頭人', desc:'綠燈狂點衝刺，紅燈別動，最先到終點的贏' } }, GAMES);
+  $('gPick').innerHTML = Object.keys(all).map((k, i) => `<label class="gcard"><input type="radio" name="gtype" value="${k}"${i ? '' : ' checked'}><b>${all[k].name}</b><small>${all[k].desc}</small></label>`).join('');
+  document.querySelectorAll('input[name=gtype]').forEach(x => x.onchange = gameOpts);
+  gameOpts();
+  $('gameModal').style.display = 'flex';
+};
+function gameOpts(){
+  const t = document.querySelector('input[name=gtype]:checked').value, G = GAMES[t];
+  let h = '';
+  if (t === 'race') h = '<div class="tip">按「下一步」設定木頭人的回合類型與時間。</div>';
+  if (t === 'stop10') h += `<div class="g2"><div><label>開放時間</label><select id="gDur"><option value="30">30 秒</option><option value="45" selected>45 秒</option><option value="60">60 秒</option></select></div></div>`;
+  if (t === 'guess') h += `<label>題目</label><input id="gQ" placeholder="例如：這一疊核銷單總共有幾張？">
+    <div class="g2"><div><label>正確答案（數字）</label><input id="gAns" type="number" placeholder="例如 137"></div><div><label>單位（可留空）</label><input id="gUnit" placeholder="張"></div>
+    <div><label>作答時間</label><select id="gDur"><option value="20">20 秒</option><option value="30" selected>30 秒</option><option value="45">45 秒</option></select></div></div>
+    <div class="tip">正確答案只存在主持人這邊，來賓手機看不到。</div>`;
+  if (t === 'minority') h += `<label>題目（一行一題，用「｜」隔開兩個選項；照順序一輪出一題）</label><textarea id="gQs" style="height:130px">${MINORITY_DEFAULT}</textarea>
+    <div class="tip">每輪 10 秒。選人少的那邊晉級；兩邊一樣多、或有一邊沒人選，有作答的人都晉級。剩 2 人以下就結束。</div>`;
+  if (t === 'rps') h += `<div class="tip">每輪 8 秒選拳，電腦隨機出拳。只有贏的人晉級；如果全部被淘汰，這一輪作廢重來。</div>`;
+  if (t === 'lottery') h += `<div class="tip">目前 ${rosterList().length} 人可以抽。每按一次「抽獎」抽出 1 人，抽過的不會再被抽到。</div>`;
+  if (t === 'buzzer') h += `<div class="tip">每按一次「開放搶答」就是一回合，大螢幕會顯示最快的前 5 名。</div>`;
+  if (G && G.score) h += `<label style="font-weight:500;margin-top:10px"><input type="checkbox" id="gMerge" checked style="width:auto"> 成績計入問答總分（第 1 名 +1000，之後每名少 50，參加者至少 300）</label>
+    <div class="tip" style="margin-top:0">不勾＝獨立計分，頒獎典禮最後另外表揚冠軍。</div>`;
+  $('gOpts').innerHTML = h;
+}
+$('gCancel').onclick = () => $('gameModal').style.display = 'none';
+$('gGo').onclick = async () => {
+  const t = document.querySelector('input[name=gtype]:checked').value;
+  if (t === 'race') { $('gameModal').style.display = 'none'; $('raceModal').style.display = 'flex'; return; }
+  const s = H.state, id = 'g' + Date.now().toString(36);
+  const back = s.phase === 'lobby' ? { phase:'lobby', qi:-1 } : { phase:'board', qi:s.qi };
+  const g = { id, type:t, merge: !!(GAMES[t].score && $('gMerge') && $('gMerge').checked), status:'ready', round:0, key:'', open:false, dur: Number(($('gDur') || {}).value) || 30 };
+  const up = {};
+  if (t === 'guess') {
+    const q = $('gQ').value.trim(), a = $('gAns').value.trim();
+    if (!q || a === '' || isNaN(Number(a))) return alert('請填寫題目和正確答案（數字）');
+    g.q = q; g.unit = $('gUnit').value.trim();
+    H.gameSecret[id] = Number(a); up['hostlog/gsecret/' + id] = Number(a);
+  }
+  if (t === 'minority') {
+    g.qs = $('gQs').value.split(/\n/).map(x => x.split(/[｜|]/).map(y => y.trim())).filter(x => x.length >= 2 && x[0] && x[1]).map(x => [x[0], x[1]]);
+    if (!g.qs.length) return alert('請至少輸入一題，例如：咖啡｜茶');
+  }
+  Object.assign(up, { 'quiz/game': g, 'quiz/state/phase': 'game', 'quiz/state/back': back, 'quiz/state/paused': false });
+  try { await update(R('/'), up); $('gameModal').style.display = 'none'; } catch(e) { err('開始失敗：' + e.message); }
+};
+
+/* ---- 流程 ---- */
+const aliveMap = ids => { const m = {}; ids.forEach(id => m[id] = true); return m; };
+async function gameNext(){
+  const g = H.game; if (!g) return;
+  const t = now();
+  if (g.status === 'done') return backFromExtra();
+  if (g.type === 'lottery') return drawLottery();
+  if (g.type === 'stop10' || g.type === 'guess') {
+    if (g.status === 'ready') return update(R('quiz/game'), { status:'run', key:g.id, open:true, endsAt: t + g.dur * 1000 + (g.type === 'guess' ? 0 : 0) });
+    if (!confirm('提早結束並公布結果？')) return;
+    return finishGame();
+  }
+  if (g.type === 'rps' || g.type === 'minority') {
+    if (g.status === 'ready') return startRound(1, aliveMap(rosterList().map(p => p.id)));
+    if (g.sub === 'pick') return showRound();
+    if (g.sub === 'show') {
+      const n = Object.keys(g.alive || {}).length;
+      const over = g.type === 'rps' ? n <= 1 : (n <= 2 || g.round >= (g.qs || []).length);
+      return over ? finishGame() : startRound(g.round + 1, g.alive);
+    }
+  }
+  if (g.type === 'buzzer') {
+    if (g.status === 'ready' || g.sub === 'show') { const r = (g.round || 0) + 1; return update(R('quiz/game'), { status:'run', round:r, key:g.id + '_' + r, open:true, sub:'open', openAt:t }); }
+    if (g.sub === 'open') return update(R('quiz/game'), { open:false, sub:'show' });
+  }
+}
+$('gEndBtn').onclick = async () => {
+  const g = H.game; if (!g || H.gameBusy) return;
+  if (!confirm(GAMES[g.type].score ? '結束這個遊戲並公布結果？' : '結束這個遊戲？')) return;
+  H.gameBusy = true;
+  try { await finishGame(); } catch(e) { err(e.message); }
+  H.gameBusy = false;
+};
+function startRound(n, alive){
+  const g = H.game, up = { status:'run', round:n, sub:'pick', key:g.id + '_' + n, open:true, endsAt: now() + (g.type === 'rps' ? 8000 : 10000), alive, voided:false, throw:null, counts:null };
+  if (g.type === 'minority') up.opt = g.qs[(n - 1) % g.qs.length];
+  return update(R('quiz/game'), up);
+}
+async function showRound(){
+  const g = H.game; if (!g || g.sub !== 'pick') return;
+  const ans = (await get(R('quiz/gameAns/' + g.key))).val() || {};
+  const aliveIds = Object.keys(g.alive || {});
+  const pick = id => ans[id] ? Number(ans[id].a) : -1;
+  let surv = [], up = { sub:'show', open:false };
+  if (g.type === 'rps') {
+    const thr = Math.floor(Math.random() * 3);              // 0 石頭 1 剪刀 2 布
+    const win = a => (a === 0 && thr === 1) || (a === 1 && thr === 2) || (a === 2 && thr === 0);
+    surv = aliveIds.filter(id => win(pick(id)));
+    up.throw = thr; up.counts = [0, 1, 2].map(k => aliveIds.filter(id => pick(id) === k).length);
+  } else {
+    const c = [0, 1].map(k => aliveIds.filter(id => pick(id) === k).length);
+    const answered = aliveIds.filter(id => pick(id) >= 0);
+    if (c[0] === c[1] || !c[0] || !c[1]) surv = answered;
+    else { const m = c[0] < c[1] ? 0 : 1; surv = aliveIds.filter(id => pick(id) === m); up.minor = m; }
+    up.counts = c;
+  }
+  up.voided = !surv.length;
+  if (!surv.length) surv = aliveIds;                        // 全部淘汰就作廢，這一輪重來
+  const elim = Object.assign({}, g.elim || {});
+  aliveIds.forEach(id => { if (!surv.includes(id)) elim[id] = g.round; });
+  up.alive = aliveMap(surv); up.elim = elim; up.lost = aliveIds.length - surv.length;
+  await update(R('quiz/game'), up);
+  if (up.voided) sfx.ding(); else sfx.fan();
+}
+async function drawLottery(){
+  const g = H.game, won = g.winners || {};
+  if (g.spin && now() - g.spin.at < 3300) return;          // 還在轉
+  const pool = rosterList().filter(p => !won[p.id]);
+  if (!pool.length) return err('所有人都抽過了！');
+  const w = pool[Math.floor(Math.random() * pool.length)];
+  const order = Object.keys(won).length + 1;
+  await update(R('quiz/game'), { status:'run', spin:{ at:now(), winner:w.id, name:w.n, order }, ['winners/' + w.id]: order });
+}
+function rankRows(list, better){        // list: [{id,n,t,v,d,ok}]；better(a,b) < 0 表示 a 比較好
+  const part = list.filter(x => x.ok).sort(better), rest = list.filter(x => !x.ok);
+  const rows = {};
+  part.forEach(x => { const rank = 1 + part.filter(y => better(y, x) < 0).length; rows[x.id] = { n:x.n, t:x.t || 0, v:x.v, d:x.d, rank, pts:Math.max(300, 1000 - (rank - 1) * 50) }; });
+  rest.forEach(x => { rows[x.id] = { n:x.n, t:x.t || 0, v:null, d:null, rank:part.length + 1, pts:0 }; });
+  return rows;
+}
+async function finishGame(){
+  const g = H.game; if (!g || H.gameFinishing) return;
+  H.gameFinishing = true;
+  try {
+    const roster = rosterList(), up = { 'quiz/game/status':'done', 'quiz/game/open':false };
+    let rows = null, title = '';
+    if (g.type === 'stop10' || g.type === 'guess') {
+      const ans = g.key ? ((await get(R('quiz/gameAns/' + g.key))).val() || {}) : {};
+      let target = 10000;
+      if (g.type === 'guess') {
+        target = H.gameSecret[g.id];
+        if (target == null) target = (await get(R('hostlog/gsecret/' + g.id))).val();
+        up['quiz/game/reveal'] = target; title = g.q;
+      }
+      rows = rankRows(roster.map(p => { const a = ans[p.id]; const v = a ? Number(a.a) : null; return { id:p.id, n:p.n, t:p.t, ok:a != null && !isNaN(v), v, d: a ? Math.abs(v - target) : null }; }), (a, b) => a.d - b.d);
+      if (g.type === 'stop10') Object.values(rows).forEach(x => { if (x.v != null) { x.v = (x.v / 1000).toFixed(2) + '″'; x.d = (x.d / 1000).toFixed(2); } });
+    }
+    if (g.type === 'rps' || g.type === 'minority') {
+      const alive = g.alive || {}, elim = g.elim || {};
+      const lvl = id => alive[id] ? 999 : (elim[id] || 0);
+      const played = id => alive[id] || elim[id] != null;
+      rows = rankRows(roster.map(p => ({ id:p.id, n:p.n, t:p.t, ok: g.status !== 'ready' && played(p.id), v: alive[p.id] ? '存活' : (elim[p.id] ? `第 ${elim[p.id]} 輪淘汰` : null), d:null, lv:lvl(p.id) })), (a, b) => b.lv - a.lv);
+    }
+    if (rows) {
+      up[`quiz/gameResults/${g.id}`] = { type:g.type, merge:!!g.merge, at:Date.now(), title, rows };
+      if (g.merge) { const sc = Object.assign({}, H.scores); Object.keys(rows).forEach(id => sc[id] = (sc[id] || 0) + rows[id].pts); up['quiz/scores'] = sc; }
+    }
+    await update(R('/'), up);
+    if (rows) sfx.fan();
+  } catch(e) { err('結算失敗：' + e.message); }
+  H.gameFinishing = false;
+}
+
+/* ---- 計時、自動進行 ---- */
+setInterval(() => {
+  const g = H.game; if (!H.state || H.state.phase !== 'game' || !g || g.status !== 'run') return;
+  const t = now(), left = g.endsAt ? Math.max(0, g.endsAt - t) : 0;
+  if ($('gtime')) $('gtime').textContent = Math.ceil(left / 1000);
+  if ($('gtfill') && g.endsAt) $('gtfill').style.width = (left / ((g.type === 'stop10' || g.type === 'guess' ? g.dur * 1000 : g.type === 'rps' ? 8000 : 10000)) * 100) + '%';
+  if (H.gameBusy) return;
+  const n = Object.keys(H.gameAns).length;
+  if ((g.type === 'stop10' || g.type === 'guess') && (t > g.endsAt + 1500 || (n && n >= rosterList().length))) { H.gameBusy = true; finishGame().finally(() => H.gameBusy = false); }
+  if ((g.type === 'rps' || g.type === 'minority') && g.sub === 'pick') {
+    const alive = Object.keys(g.alive || {}).length;
+    if (t > g.endsAt + 1200 || (alive && Object.keys(H.gameAns).filter(id => g.alive[id]).length >= alive)) { H.gameBusy = true; showRound().finally(() => H.gameBusy = false); }
+  }
+  if (g.type === 'lottery' && g.spin && H.spinDone !== g.spin.at) spinTick();
+}, 150);
+
+/* ---- 畫面 ---- */
+const gTimer = () => `<div class="gtl"><div class="gtt"><div class="gtf" id="gtfill"></div></div><div class="gtn">⏱ <b id="gtime"></b></div></div>`;
+function renderGame(){
+  const g = H.game, st = $('stage');
+  if (!g) { st.innerHTML = ''; return; }
+  const G = GAMES[g.type];
+  const res = H.gameResults[g.id];
+  if (g.status === 'ready') {
+    const rules = {
+      lottery:'<div>🎰 從已加入的所有人裡隨機抽出</div><div>🎁 抽過的人不會再被抽到</div>',
+      stop10:'<div>📱 手機按「開始」，碼表開始跑</div><div>🙈 3 秒後碼表會<b>隱藏</b></div><div>✋ 憑感覺在剛好 <b>10.00 秒</b>時按「停」</div><div>🏆 最接近 10 秒的人獲勝</div>',
+      rps:'<div>✊✌️✋ 每輪 8 秒，在手機上選一個</div><div>🤖 電腦隨機出拳</div><div>❌ <b>輸和平手都淘汰</b>，只有贏的人晉級</div><div>🏆 猜到剩最後一人</div>',
+      guess:`<div>❓ ${esc(g.q)}</div><div>🔢 在手機上輸入你猜的數字</div><div>🏆 最接近正確答案的人獲勝</div>`,
+      minority:'<div>🦄 每輪二選一，10 秒內在手機上選</div><div>👥 <b>選人比較少的那邊</b>才能晉級</div><div>🏆 剩 2 人以下就結束</div>',
+      buzzer:'<div>🔔 主持人按「開放搶答」後</div><div>⚡ 最快按下手機按鈕的人搶到回答權</div>'
+    }[g.type];
+    st.innerHTML = `<div class="rready"><div class="rbig">${G.name}</div><div class="rrules">${rules}</div>
+      <div class="rmeta">👥 ${rosterList().length} 人　${G.score ? '｜　' + (g.merge ? '✅ 成績計入總分' : '🏅 獨立計分，另外頒獎') : ''}</div></div>`;
+    $('next').textContent = { lottery:'🎰 抽獎', buzzer:'🔔 開放搶答' }[g.type] || '開始 ▶';
+    return;
+  }
+  if (g.status === 'done') return renderGameDone(g, res);
+  if (g.type === 'lottery') {
+    st.innerHTML = `<div class="lot"><div class="lotbox"><div class="lotname" id="lotname">${g.spin ? '…' : '準備抽獎'}</div><div class="lotsub" id="lotsub"></div></div>
+      <div class="lotlist"><div class="rrt">🎁 得獎名單</div><div id="lotlist"></div></div></div>`;
+    $('next').textContent = '🎰 再抽一位';
+    H.spinDone = 0;
+    return;
+  }
+  if (g.type === 'stop10' || g.type === 'guess') {
+    st.innerHTML = `<div class="gcen"><div class="rbig">${G.name}</div>${g.type === 'guess' ? `<div class="gq">${esc(g.q)}</div>` : '<div class="gq">在手機上按「開始」，憑感覺停在 <b>10.00</b> 秒！</div>'}
+      <div class="gcount">已完成 <b id="gdone">0</b> / ${rosterList().length}</div>${gTimer()}</div>`;
+    $('next').textContent = '公布結果 ✔';
+    return;
+  }
+  if (g.type === 'rps' || g.type === 'minority') {
+    const alive = Object.keys(g.alive || {}).length;
+    if (g.sub === 'pick') {
+      st.innerHTML = `<div class="gcen"><div class="ground">第 ${g.round} 輪　・　剩 <b>${alive}</b> 人</div>
+        ${g.type === 'rps' ? `<div class="rpsq">🤖 <span class="rpsspin">✊</span></div><div class="gq">在手機上選拳！</div>`
+          : `<div class="minq"><div class="mo m0">${esc(g.opt[0])}</div><div class="vs">VS</div><div class="mo m1">${esc(g.opt[1])}</div></div><div class="gq">選人比較少的那邊才能活下來！</div>`}
+        <div class="gcount">已選 <b id="gdone">0</b> / ${alive}</div>${gTimer()}</div>`;
+      $('next').textContent = '揭曉 ✔';
+    } else {
+      const c = g.counts || [];
+      const head = g.type === 'rps'
+        ? `<div class="rpsq big">🤖 ${RPS[g.throw]}<small>電腦出「${RPS_N[g.throw]}」</small></div>
+           <div class="rpsc">${[0, 1, 2].map(k => `<div class="${(k === 0 && g.throw === 1) || (k === 1 && g.throw === 2) || (k === 2 && g.throw === 0) ? 'win' : 'lose'}"><b>${RPS[k]}</b><span>${c[k] || 0} 人</span></div>`).join('')}</div>`
+        : `<div class="minq">${[0, 1].map(k => `<div class="mo m${k} ${g.minor === k ? 'win' : g.minor != null ? 'lose' : ''}">${esc(g.opt[k])}<span>${c[k] || 0} 人</span></div>`).join('<div class="vs">VS</div>')}</div>`;
+      st.innerHTML = `<div class="gcen"><div class="ground">第 ${g.round} 輪結果</div>${head}
+        <div class="gres">${g.voided ? '😱 全部都被淘汰了！這一輪<b>作廢</b>，大家復活重來' : `❌ 淘汰 <b>${g.lost || 0}</b> 人　｜　✅ 晉級 <b>${alive}</b> 人`}</div></div>`;
+      const over = g.type === 'rps' ? alive <= 1 : (alive <= 2 || g.round >= (g.qs || []).length);
+      $('next').textContent = over ? '🏆 公布冠軍' : `第 ${g.round + 1} 輪 ▶`;
+      if (!g.voided) boom(false);
+    }
+    return;
+  }
+  if (g.type === 'buzzer') {
+    st.innerHTML = `<div class="gcen"><div class="ground">🔔 第 ${g.round} 回合　${g.sub === 'open' ? '<b class="live">搶答開放中！</b>' : '已關閉'}</div><div class="buzz" id="buzz"></div></div>`;
+    $('next').textContent = g.sub === 'open' ? '關閉搶答 ⏹' : '🔔 下一回合';
+  }
+}
+function updateGame(){
+  const g = H.game; if (!g || g.status !== 'run') return;
+  if ($('gdone')) $('gdone').textContent = g.alive ? Object.keys(H.gameAns).filter(id => g.alive[id]).length : Object.keys(H.gameAns).length;
+  if (g.type === 'lottery' && $('lotlist')) {
+    const w = Object.entries(g.winners || {}).sort((a, b) => a[1] - b[1]);
+    const names = {}; rosterList().forEach(p => names[p.id] = p.n);
+    const shown = w.filter(([id]) => !(g.spin && g.spin.winner === id && H.spinDone !== g.spin.at));
+    $('lotlist').innerHTML = shown.map(([id, o]) => `<div class="lw"><span>${o}</span>${esc(names[id] || '?')}</div>`).join('') || '<div style="opacity:.6">還沒有人</div>';
+  }
+  if (g.type === 'buzzer' && $('buzz')) {
+    const names = {}; rosterList().forEach(p => names[p.id] = p.n);
+    const list = Object.entries(H.gameAns).sort((a, b) => a[1].at - b[1].at).slice(0, 5);
+    const t0 = list.length ? list[0][1].at : 0;
+    $('buzz').innerHTML = list.map(([id, a], i) => `<div class="bz bzr${i}"><span>${i + 1}</span><b>${esc(names[id] || '?')}</b><em>${i ? '+' + ((a.at - t0) / 1000).toFixed(2) + '″' : '⚡ 最快'}</em></div>`).join('') || '<div class="bwait">等待第一個按下的人…</div>';
+    if (list.length && $('buzz').dataset.n !== String(list.length)) { if (list.length === 1) sfx.ding(); $('buzz').dataset.n = list.length; }
+  }
+}
+function spinTick(){
+  const g = H.game, sp = g.spin, el = $('lotname'); if (!el) return;
+  const t = now() - sp.at;
+  if (t < 3000) {
+    const pool = rosterList(); if (!pool.length) return;
+    el.textContent = pool[Math.floor(Math.random() * pool.length)].n; el.className = 'lotname spin';
+    if (Math.floor(t / 150) !== H.lastTick) { H.lastTick = Math.floor(t / 150); sfx.tick(); }
+    $('lotsub').textContent = `第 ${sp.order} 位幸運兒是…`;
+  } else {
+    H.spinDone = sp.at; el.textContent = sp.name; el.className = 'lotname hit';
+    $('lotsub').textContent = `🎉 第 ${sp.order} 位幸運兒！`;
+    sfx.fan(); boom(true); updateGame();
+  }
+}
+function renderGameDone(g, res){
+  const st = $('stage'), G = GAMES[g.type];
+  $('next').textContent = H.state.back && H.state.back.phase === 'board' ? '回到問答 ▶' : '回到大廳 ▶';
+  if (g.type === 'lottery') {
+    const names = {}; rosterList().forEach(p => names[p.id] = p.n);
+    const w = Object.entries(g.winners || {}).sort((a, b) => a[1] - b[1]);
+    st.innerHTML = `<div class="rdone"><div class="rbig">🎰 得獎名單</div><div class="rrest" style="font-size:3.4vh;gap:1.4vh 3vw">${w.map(([id, o]) => `<span>🎁 ${o}. ${esc(names[id] || '?')}</span>`).join('') || '沒有抽出任何人'}</div></div>`;
+    return;
+  }
+  if (g.type === 'buzzer') { st.innerHTML = `<div class="rdone"><div class="rbig">🔔 搶答結束</div><div class="rmeta">共進行 ${g.round || 0} 回合</div></div>`; return; }
+  if (!res) { st.innerHTML = '<div class="rdone"><div class="rbig">結算中…</div></div>'; return; }
+  const rows = Object.values(res.rows || {}).filter(x => x.v != null).sort((a, b) => a.rank - b.rank);
+  const ranks = [...new Set(rows.map(x => x.rank))].slice(0, 3);
+  const groups = ranks.map(r => rows.filter(x => x.rank === r));
+  const shownIds = new Set([].concat(...groups).map(x => x.n + x.rank));
+  const top3 = groups.map(g => g[0]), rest = rows.filter(x => !shownIds.has(x.n + x.rank)).slice(0, 8);
+  const gname = (r) => { const g = groups[ranks.indexOf(r)]; return g.length > 4 ? g.slice(0, 4).map(x => esc(x.n)).join('、') + ` 等 ${g.length} 人` : g.map(x => esc(x.n)).join('、'); };
+  const medal = r => ['🥇','🥈','🥉'][r - 1] || '';
+  const sub = x => g.type === 'stop10' ? `停在 ${x.v}（差 ${x.d}）` : g.type === 'guess' ? `猜 ${x.v}${esc(g.unit || '')}（差 ${x.d}）` : x.v;
+  st.innerHTML = `<div class="rdone">
+    ${g.type === 'guess' ? `<div class="gq">${esc(g.q)}</div><div class="gans">正確答案　<b>${g.reveal}</b>${esc(g.unit || '')}</div>` : `<div class="rbig">🏆 ${G.name} 結果</div>`}
+    <div class="rpod">${top3.map((x, i) => `<div class="rp rp${i + 1}"><div class="m">${medal(x.rank)}</div><div class="n" style="${groups[i].length > 1 ? 'font-size:3vh;max-width:24vw' : ''}">${gname(x.rank)}</div><div class="x">${groups[i].length > 1 && (g.type === 'rps' || g.type === 'minority') ? x.v : sub(x)}${g.merge ? '・+' + x.pts : ''}</div></div>`).join('') || '<div style="opacity:.6">沒有人參加</div>'}</div>
+    <div class="rrest">${rest.map(x => `<span>${x.rank}. ${esc(x.n)}${g.type === 'stop10' || g.type === 'guess' ? '（' + (g.type === 'stop10' ? x.v : x.v + esc(g.unit || '')) + '）' : ''}</span>`).join('')}</div>
+    ${G.score ? `<div class="rmeta">${g.merge ? '✅ 已計入問答總分（第 1 名 +1000，依名次遞減）' : '🏅 獨立計分：頒獎典禮時另外表揚冠軍'}</div>` : ''}</div>`;
+  if (top3.length) setTimeout(() => boom(true), 300);
+}
 
 /* ---------- 版面 ---------- */
 // 在本機產生 QR Code（不依賴外部網站，醫院網路擋外站也能顯示）
@@ -719,6 +1347,8 @@ function renderStage(prev){
   if (s.phase === 'reveal') { renderReveal(); $('next').textContent = '看排行榜 🏆'; sfx.ding(); }
   if (s.phase === 'board') { renderBoard(); $('next').textContent = s.qi + 1 < d.total ? `第 ${s.qi+2} 題 ▶` : '頒獎典禮 🎊'; }
   if (s.phase === 'final') renderFinal(prev);
+  if (s.phase === 'race') renderRace();
+  if (s.phase === 'game') renderGame();
 }
 
 function update_(){
@@ -730,6 +1360,11 @@ function update_(){
   $('pausemask').style.display = inQ && s.paused ? 'flex' : 'none';
   $('prevBtn').style.display = ['question', 'board', 'final'].includes(s.phase) ? '' : 'none';
   $('endBtn').style.display = ['reveal', 'board'].includes(s.phase) && s.qi + 1 < H.qs.length ? '' : 'none';
+  $('raceBtn').style.display = ['lobby', 'reveal', 'board'].includes(s.phase) ? '' : 'none';
+  $('holdBtn').style.display = hostGhost() ? '' : 'none';
+  if (s.phase === 'race') { $('prevBtn').style.display = 'none'; updateRace(); }
+  $('gEndBtn').style.display = s.phase === 'game' && H.game && H.game.status !== 'done' && H.game.status !== 'ready' ? '' : 'none';
+  if (s.phase === 'game') { $('prevBtn').style.display = 'none'; updateGame(); }
   $('next').disabled = inQ && !!s.paused;
   $('pc').textContent = `👥 ${d.players.length} 人`;
   $('prog').textContent = s.qi >= 0 ? `第 ${s.qi+1} / ${d.total} 題` : `共 ${d.total} 題`;
@@ -867,15 +1502,25 @@ function renderFinal(prev){
   if (step >= 3 && rest.length) $('stage').insertAdjacentHTML('beforeend', `<div class="rest">👏 ${rest.map(p => `${p.r}. ${esc(p.n)}（${p.s}）`).join('　')}</div>`);
   const pp = (prev || '').split('|');
   const isNew = pp[1] === 'final' ? step > Number(pp[3] || 0) : true;
-  if (step === 4 && b.tables.length) {
+  const kinds = podiumKinds(), kind = kinds[step - 1];
+  if (kind === 'race') {
+    const rs = sepExtras();
+    $('stage').insertAdjacentHTML('beforeend', `<div class="banner"><div class="t">🏆 小遊戲冠軍</div><div class="xwin">${rs.map(r => {
+      const w = Object.values(r.rows).filter(x => x.rank === 1);
+      const nm = w.length > 6 ? w.slice(0, 6).map(x => esc(x.n)).join('、') + ` 等 ${w.length} 人` : w.map(x => esc(x.n)).join('、');
+      const fs = w.length > 3 ? 3.6 : rs.length > 2 ? 5 : rs.length > 1 ? 7 : 11;
+      return `<div class="xw"><small>${esc(r.name)}</small><b style="font-size:${fs}vh;max-width:80vw">${nm || '—'}</b></div>`;
+    }).join('')}</div></div>`);
+    if (isNew) { sfx.fan(); boom(true); }
+  } else if (kind === 'table') {
     const top = b.tables[0];
     $('stage').insertAdjacentHTML('beforeend', `<div class="banner"><div class="t">🍻 今晚最強的一桌是…</div><div class="b">第 ${top.t} 桌！</div><div class="t">平均 ${top.avg} 分・${top.cnt} 人</div></div>`);
     if (isNew) { sfx.fan(); boom(true); }
   } else if (isNew && step >= 1) {
     if (step === 3) { sfx.fan(); boom(true); } else sfx.ding();
   }
-  const labels = ['揭曉第 3 名 🥉', '揭曉第 2 名 🥈', '揭曉冠軍 🥇', maxPodium() === 4 ? '最強桌 🍻' : '🎉 完成', '🎉 完成'];
-  $('next').textContent = labels[Math.min(step, 4)];
+  const nextKind = kinds[step], lab = { p3:'揭曉第 3 名 🥉', p2:'揭曉第 2 名 🥈', p1:'揭曉冠軍 🥇', table:'最強桌 🍻', race:'小遊戲冠軍 🏆' };
+  $('next').textContent = nextKind ? lab[nextKind] : '🎉 完成';
   if (step >= maxPodium()) $('next').textContent = '🔁 再玩一次';
 }
 </script>
